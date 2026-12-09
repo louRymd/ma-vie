@@ -257,36 +257,29 @@ async function ranger(files,ou){
 
 /* ---------- Styles : quiz ville, tenue, salon ; le thème ne touche que le compte connecté ---------- */
 const STYLES={
- feutre:{n:'Feutré',d:'Chocolat, caramel et lumière de lampe',c:['#120d0a','#2a1f18','#d9ae7c','#efe2d0'],v:'1770970389629-86cac3ef3e12',o:'1777448067392-235aec6a10e4',s:'1606425288528-4cebbfc69de7'},
- parisienne:{n:'Parisienne',d:'Ivoire, noir et trench beige',c:['#f4efe6','#1a1a1a','#9c7b55','#e8dcc8'],v:'1581262177533-1b1760b87952',o:'1592327877233-90b9bfd92e48',s:'1725034474154-b4108c93bd3b'},
- riviera:{n:'Riviera',d:'Villa rose, bleu méditerranée et lin blanc',c:['#f7f3ec','#16324f','#2f6fa3','#f3d9d3'],v:'1763226950354-b04f6101acd1',o:'1625158244856-e5e20f733c1f',s:'1562955867-2dd0bbe7a35c'},
- vanille:{n:'Vanille',d:'Crème, latte et maille douce',c:['#f5efe6','#4a3b2e','#b08a5e','#ead9c0'],v:'1676487861497-621848f548a6',o:'1629580626780-7fe7fb0523e9',s:'1631679706909-1844bbd07221'},
- oldmoney:{n:'Old money',d:'Vert anglais, cuir et touches d’or',c:['#0f1a15','#1f3028','#c6a15b','#f1ead8'],v:'1740596261028-29a7ad308157',o:'1784130625975-d2c81b9a8277',s:'1713891896907-b1ce4ee8c341'},
- cerise:{n:'Cerise',d:'Bordeaux, velours et soirées romaines',c:['#160a0c','#2e1517','#d4566a','#f3e4df'],v:'1552076170-3b3f5c8fe1c6',o:'1562349486-3355f0c8cefa',s:'1629470937909-ee84ace7b885'}};
+ feutre:{n:'Feutré',d:'Chocolat, caramel, lampes tamisées',f:"'Cormorant Garamond'",sa:"'Instrument Sans'",w:500,r:18,bg:'#120d0a',fg:'#f5eadb',c:['#2a1f18','#d9ae7c','#efe2d0'],p:['1770970389629-86cac3ef3e12','1777448067392-235aec6a10e4','1606425288528-4cebbfc69de7']},
+ corporate:{n:'Corporate',d:'Net, structuré, bleu marine',f:"'Inter'",sa:"'Inter'",w:700,ls:'-.03em',r:6,bg:'#f3f5f8',fg:'#0b1f3a',c:['#0b1f3a','#1f5fd6','#ffffff'],p:['1463096351051-3cf0a64d4079','1693625700727-b548ca8f5679','1563253746-350a0a877afa']},
+ editorial:{n:'Éditorial',d:'Façon magazine, noir et rouge',f:"'Playfair Display'",sa:"'Libre Franklin'",w:700,st:'italic',r:0,bg:'#ffffff',fg:'#0a0a0a',c:['#0a0a0a','#d0021b','#f2efe9'],p:['1504019853082-9a4cb128c1ef','1603189343302-e603f7add05a','1567016376408-0226e4d0c1ea']},
+ minimal:{n:'Minimal',d:'Lignes, béton, zéro superflu',f:"'Space Grotesk'",sa:"'Space Grotesk'",w:500,tt:'uppercase',ls:'.08em',r:0,bg:'#f1efea',fg:'#111111',c:['#111111','#e5e2db','#77736b'],p:['1520529890308-f503006340b4','1483366774565-c783b9f70e2c','1682418460503-fe7ee0513023']},
+ studio:{n:'Studio',d:'Graphite et orange, énergie',f:"'Archivo'",sa:"'Archivo'",w:800,ls:'-.04em',r:11,bg:'#141414',fg:'#f2f2f2',c:['#262626','#ff6a1a','#f2f2f2'],p:['1617761141732-d481912af1a9','1600068485133-e0ef65324a22','1504270856906-58da8a7e7102']},
+ parisienne:{n:'Parisienne',d:'Ivoire, noir, trench beige',f:"'Italiana'",sa:"'Jost'",w:400,tt:'uppercase',ls:'.12em',r:5,bg:'#f4efe6',fg:'#1a1a1a',c:['#1a1a1a','#9c7b55','#e8dcc8'],p:['1581262177533-1b1760b87952','1592327877233-90b9bfd92e48','1725034474154-b4108c93bd3b']},
+ riviera:{n:'Riviera',d:'Villa rose, bleu méditerranée',f:"'DM Serif Display'",sa:"'Karla'",w:400,r:26,bg:'#f7f3ec',fg:'#16324f',c:['#16324f','#2f6fa3','#f3d9d3'],p:['1763226950354-b04f6101acd1','1625158244856-e5e20f733c1f','1562955867-2dd0bbe7a35c']},
+ vanille:{n:'Vanille',d:'Crème, latte, tout en douceur',f:"'Fraunces'",sa:"'Nunito Sans'",w:400,st:'italic',r:30,bg:'#f5efe6',fg:'#4a3b2e',c:['#4a3b2e','#b08a5e','#ead9c0'],p:['1676487861497-621848f548a6','1629580626780-7fe7fb0523e9','1631679706909-1844bbd07221']},
+ oldmoney:{n:'Old money',d:'Vert anglais, cuir et or',f:"'EB Garamond'",sa:"'EB Garamond'",w:500,r:3,bg:'#0f1a15',fg:'#f1ead8',c:['#1f3028','#c6a15b','#f1ead8'],p:['1740596261028-29a7ad308157','1784130625975-d2c81b9a8277','1713891896907-b1ce4ee8c341']},
+ cerise:{n:'Cerise',d:'Bordeaux, velours, soirées',f:"'Bodoni Moda'",sa:"'Manrope'",w:500,tt:'uppercase',ls:'.04em',r:12,bg:'#160a0c',fg:'#f6e9e4',c:['#2e1517','#d4566a','#f3e4df'],p:['1552076170-3b3f5c8fe1c6','1562349486-3355f0c8cefa','1629470937909-ee84ace7b885']}};
 const theme=()=>STYLES[mise().theme]?mise().theme:'feutre';
-const appliquerTheme=()=>{const t=mise().theme;if(t&&t!=='feutre')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
-const QZ=[['v','Choisis la ville où tu te sens le mieux'],['o','Choisis la tenue que tu porterais demain'],['s','Choisis le salon où tu aimerais vivre']];
-function melange(a){const b=[...a];for(let i=b.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[b[i],b[k]]=[b[k],b[i]]}return b}
-function quiz(fin,depuis){
-  const Q=document.createElement('div');Q.id='quiz';document.body.append(Q);const choix=[];
-  const etape=n=>{
-    if(n===QZ.length)return resultat();
-    const [k,t]=QZ[n];Q.innerHTML=`<p class="pas">${n+1} sur 3</p><h1>${t}</h1><div class="qgrid">${melange(Object.keys(STYLES)).map(s=>`<button data-s="${s}" aria-label="Choisir cette photo"><img src="${U(STYLES[s][k],600)}" alt=""></button>`).join('')}</div>${depuis?'<div class="qact"><button class="lk" data-x>Annuler</button></div>':''}`;
-    Q.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{choix.push(b.dataset.s);etape(n+1)});Q.querySelector('[data-x]')?.addEventListener('click',()=>Q.remove());Q.scrollTo(0,0);
-  };
-  const resultat=(force)=>{
-    const sc={};choix.forEach(s=>sc[s]=(sc[s]||0)+1);const max=Math.max(...Object.values(sc)),t=force||(sc[choix[2]]===max?choix[2]:Object.keys(sc).find(s=>sc[s]===max)),S=STYLES[t];
-    document.documentElement.dataset.theme=t;if(t==='feutre')delete document.documentElement.dataset.theme;
-    Q.innerHTML=`<p class="pas">Ton style</p><h1>${S.n}</h1><p>${S.d}</p><div class="qres">${choix.map((s,i)=>`<img src="${U(STYLES[s][QZ[i][0]],500)}" alt="">`).join('')}</div><div class="qact"><button class="btn" data-ok>C'est moi</button><button class="btn lt" data-autres>Voir les autres styles</button><button class="lk" data-encore>Refaire le quiz</button></div><div class="thm" hidden>${Object.entries(STYLES).map(([k,x])=>`<button data-t="${k}" aria-pressed="${k===t}"><i>${x.c.map(c=>`<b style="background:${c}"></b>`).join('')}</i>${x.n}</button>`).join('')}</div>`;
-    Q.querySelector('[data-autres]').onclick=()=>{Q.querySelector('.thm').hidden=false};
-    Q.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>resultat(b.dataset.t));
-    Q.querySelector('[data-encore]').onclick=()=>{choix.length=0;etape(0)};
-    Q.querySelector('[data-ok]').onclick=async()=>{Q.remove();await fin(t,choix.map((s,i)=>U(STYLES[s][QZ[i][0]])))};
-  };
-  etape(0);
+const habiller=t=>{if(t&&t!=='feutre')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
+let apercu=null;const appliquerTheme=()=>habiller(apercu||mise().theme);
+/* Choisir son style : 10 cartes, l'appli se met au style choisi en direct */
+function choixStyle(fin,depuis){
+  const Q=document.createElement('div');Q.id='quiz';document.body.append(Q);let t=depuis?theme():null;
+  const carte=([k,s])=>`<button class="sty" data-t="${k}" aria-pressed="${k===t}" style="--s-bg:${s.bg};--s-n:${s.fg};--s-r:${s.r}px;--s-f:${s.f},serif;--s-sans:${s.sa},sans-serif;--s-tw:${s.w};--s-tt:${s.tt||'none'};--s-ls:${s.ls||'normal'};--s-st:${s.st||'normal'}"><img src="${U(s.p[0],500)}" alt=""><div><b>${s.n}</b><small>${s.d}</small><i>${s.c.map(x=>`<u style="background:${x}"></u>`).join('')}</i></div></button>`;
+  Q.innerHTML=`<p class="pas">${depuis?'Mon style':'Bienvenue'}</p><h1>Choisis ton style</h1><p>Couleurs, typo, formes et photos. Touche une carte pour voir ton appli à ce style, tu pourras en changer quand tu veux dans la petite roue.</p><div class="styles">${Object.entries(STYLES).map(carte).join('')}</div><div class="qbar">${depuis?'<button class="btn lt" data-x>Annuler</button>':''}<button class="btn" data-ok ${t?'':'disabled'}>Je prends ce style</button></div>`;
+  Q.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{t=b.dataset.t;apercu=t;habiller(t);Q.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));Q.querySelector('[data-ok]').disabled=false});
+  Q.querySelector('[data-x]')?.addEventListener('click',()=>{apercu=null;Q.remove();appliquerTheme()});
+  Q.querySelector('[data-ok]').onclick=async()=>{Q.remove();await fin(t);apercu=null;appliquerTheme()};
 }
-/* Mon style, depuis la roue : refaire le quiz sans toucher aux photos déjà choisies */
-function monStyle(){quiz(async t=>{maj(o=>{o.theme=t});appliquerTheme();show()},true)}
+function monStyle(){choixStyle(async t=>{maj(o=>{o.theme=t});const S=STYLES[t];const o=structuredClone(items.get('covers')||{kind:'covers'});['pro','perso','orga'].forEach((k,i)=>{if(!o[k]||/unsplash/.test(o[k]))o[k]=U(S.p[i])});items.set('covers',o);save('covers');appliquerTheme();show()},true)}
 
 /* ---------- Épargne ---------- */
 const EP='e-secu',ep=()=>items.get(EP)||{val:0}; // une seule épargne
@@ -654,9 +647,9 @@ document.addEventListener('click',async e=>{if(e.target.closest?.('[data-ed="sor
 async function bienvenue(){
   let mac=false;try{await duMac('/api/tout');mac=true}catch(e){}
   if(mac)return importer();
-  view.innerHTML=`<div class="pg bienv"><h1>Bienvenue</h1><p>Ton appli est prête à être remplie : tes objectifs, ton épargne, tes tâches, tes priorités de la semaine. D'abord, trois photos à choisir pour lui donner ton style. Ensuite, la petite roue en haut du menu te permet de tout arranger à ta façon.</p><button class="btn" id="go1">Trouver mon style</button></div>`;
-  $('#go1').onclick=()=>quiz(async(t,P)=>{const S=STYLES[t];const D={'e-secu':{kind:'pot',title:'Mon épargne',val:0,at:1},covers:{kind:'covers',accueil:'auto',pro:U(S.v),perso:P[1],orga:P[2]},album:{kind:'album',srcs:[...new Set([...P,U(S.v),U(S.o),U(S.s)])]},annee:{kind:'meta',mot:''},mise:{kind:'mise',navoff:['projets'],theme:t}};
-    const {error}=await sb.from('docs').upsert(Object.entries(D).map(([id,data])=>({user_id:moi.id,id,data})));if(error){$('#go1').disabled=false;return toast('Connexion difficile, réessaie.')}
+  view.innerHTML=`<div class="pg bienv"><h1>Bienvenue</h1><p>Ton appli est prête à être remplie : tes objectifs, ton épargne, tes tâches, tes priorités de la semaine. Ton espace est privé : aucun autre compte de l'appli ne peut le voir. D'abord, choisis ton style. Ensuite, la petite roue en haut du menu te permet de tout arranger à ta façon.</p><button class="btn" id="go1">Choisir mon style</button></div>`;
+  $('#go1').onclick=()=>choixStyle(async t=>{const S=STYLES[t];const D={'e-secu':{kind:'pot',title:'Mon épargne',val:0,at:1},covers:{kind:'covers',accueil:'auto',pro:U(S.p[0]),perso:U(S.p[1]),orga:U(S.p[2])},album:{kind:'album',srcs:S.p.map(x=>U(x))},annee:{kind:'meta',mot:''},mise:{kind:'mise',navoff:['projets'],theme:t}};
+    const {error}=await sb.from('docs').upsert(Object.entries(D).map(([id,data])=>({user_id:moi.id,id,data})));if(error){habiller(null);return toast('Connexion difficile, réessaie.')}
     await charge();go();});
 }
 async function importer(){
