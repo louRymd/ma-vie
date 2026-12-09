@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120d0a"><title>Ma vie · Demander l'accès</title>
+<meta name="description" content="Une appli pour organiser ta vie : objectifs, épargne, priorités. Laisse ton e-mail pour recevoir ton invitation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a1f18'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#120d0a;color:#f5eadb;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:440px}
+.photo{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/5;max-height:46vh;width:100%;background:#2a1f18}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#0b0705e6)}
+.photo h1{position:absolute;z-index:1;left:22px;bottom:14px;margin:0;font:500 64px/1 "Cormorant Garamond",Georgia,serif}
+p{margin:16px 2px 0;color:#d8c8b4}
+form{margin-top:18px;display:grid;gap:10px}
+label{display:grid;gap:5px;font-size:14px;color:#b9a692}
+input{font:inherit;color:#f5eadb;background:#1d1511;border:1px solid #f5eadb2e;border-radius:12px;padding:13px 14px;width:100%}
+input:focus{outline:2px solid #d9ae7c;outline-offset:1px}
+button{font:600 16px "Instrument Sans",system-ui,sans-serif;background:#d9ae7c;color:#1d130c;border:0;border-radius:12px;padding:14px;margin-top:4px;cursor:pointer}
+button:disabled{opacity:.6}
+.petit{font-size:13px;color:#b9a692;margin-top:12px}
+#msg{min-height:1.5em;margin-top:10px;color:#f2937a}
+.merci{text-align:left}.merci h2{font:500 40px/1.1 "Cormorant Garamond",Georgia,serif;margin:18px 0 0}
+</style></head><body>
+<main>
+  <div class="photo"><img src="https://images.unsplash.com/photo-1541194577687-8c63bf9e7ee3?w=900&q=80&auto=format" alt=""><h1>Ma vie</h1></div>
+  <div id="bloc">
+    <p>Tes objectifs, ton épargne, tes priorités de la semaine, tes projets, dans une appli à ton style. Laisse ton prénom et ton e-mail : tu recevras une invitation pour créer ton compte.</p>
+    <form id="f">
+      <label>Prénom<input id="prenom" autocomplete="given-name" maxlength="60" required></label>
+      <label>E-mail<input id="email" type="email" autocomplete="email" maxlength="120" required></label>
+      <button>Je veux mon accès</button>
+      <div id="msg" role="status"></div>
+    </form>
+    <p class="petit">Ton e-mail sert uniquement à t'envoyer l'invitation. Une fois ton compte créé, ton espace est privé : aucun autre compte ne peut le voir.</p>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://nkbncnrrsllrvdhjpuvp.supabase.co','sb_publishable_O-RdOxrgo022QMBYCU2jAQ_dgX1ZvSR',{auth:{persistSession:false}});
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();const b=e.target.querySelector('button'),m=document.getElementById('msg');
+  const prenom=document.getElementById('prenom').value.trim(),email=document.getElementById('email').value.trim().toLowerCase();
+  if(!prenom||!email)return;b.disabled=true;m.textContent='';
+  const {error}=await sb.from('demandes').insert({prenom,email});
+  if(error&&error.code!=='23505'){b.disabled=false;m.textContent="Ça n'a pas marché. Vérifie ton e-mail et réessaie.";return}
+  document.getElementById('bloc').innerHTML=`<div class="merci"><h2>Merci ${prenom.replace(/[<>&"']/g,'')} !</h2><p>C'est noté. Tu recevras bientôt un e-mail d'invitation (en anglais, « You have been invited ») pour choisir ton mot de passe. Pense à regarder tes spams.</p></div>`;
+});
+</script>
+</body></html>
