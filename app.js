@@ -344,7 +344,7 @@ function aFaire(){
   const G=[['En retard',O.filter(a=>a.lim&&a.lim<t)],['Maintenant',O.filter(a=>!a.lim||a.lim===t).sort((a,b)=>(a.o??-1)-(b.o??-1))],['Dans les 7 jours',O.filter(a=>a.lim>t&&a.lim<=s)],['Plus tard',O.filter(a=>a.lim>s)]].filter(g=>g[1].length);
   return (G.map(([n,l])=>`<h3 class="gt ${n==='En retard'?'ko':''}">${n} <small>${l.length}</small></h3>${n==='Maintenant'?zone('ordre','jour',l.map(a=>ligne(a,1,1)).join('')):l.map(a=>ligne(a)).join('')}`).join('')||'<p class="nul">Rien à faire pour le moment</p>')+(F.length?`<details><summary>Fait (${F.length})</summary>${F.map(a=>ligne(a)).join('')}</details>`:'');
 }
-const prios=l=>[0,1,2].map(i=>`<div class="al ${lire('s-'+l,`prio.${i}.d`)?'done':''}">${chk('s-'+l,`prio.${i}.d`,'Priorité faite')}<div class="at">${txt('s-'+l,`prio.${i}.t`,`Priorité ${i+1}`)}</div></div>`).join('');
+const prios=l=>{const id='s-'+l,P=lire(id,'prio')||[];return P.map((p,i)=>`<div class="al ${p.d?'done':''}">${chk(id,`prio.${i}.d`,'Priorité faite')}<div class="at">${txt(id,`prio.${i}.t`,`Priorité ${i+1}`)}</div><button class="ib" data-act="priodel" data-id="${esc(id)}" data-i="${i}" aria-label="Retirer la priorité ${i+1}">×</button></div>`).join('')+`<button class="lk" data-act="prioadd" data-id="${esc(id)}">+ Priorité</button>`};
 function accueil(){
   const t=today(),G=goals(),O=ouvertes(),r=taux(lundi()),dj=jour(t),P=projets().filter(p=>!VOY.includes(p.id)&&!['0','3'].includes(dans('projets',p.stat))),D=items.get('j-dubai'),f=G.filter(g=>g.done).length,S=G.filter(g=>g.star&&!g.done);
   return blocs('accueil',[{id:'hero',n:'Bandeau',w:12,h:`<section class="hero bas2">${cov('accueil')}<div><h1>${dj[0].toUpperCase()+dj.slice(1)}</h1></div></section>`},
@@ -491,6 +491,8 @@ view.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const {act,id,i}=b.dataset,g=items.get(id);
   if(act){
     if(act==='sem')decal+=+i;
+    else if(act==='prioadd'){const s=items.get(id)||defaut(id);items.set(id,s);s.prio=[...(s.prio||[]),{t:'',d:false}];save(id);return frais(`${id}_prio-${s.prio.length-1}-t`)}
+    else if(act==='priodel'){const s=items.get(id),old=s.prio[+i];s.prio.splice(+i,1);save(id);frais();return toast('Priorité retirée.',()=>{s.prio.splice(+i,0,old);save(id);show()})}
     else if(act==='regle'){regle=!regle;return frais(regle?EP+'_cible':undefined)}
     else if(act==='cov'&&id!=='gaspard')return choisir(id);
     else if(act==='cov'||act==='gal'){vers=act==='gal'?'galerie':id;return $('#file').click()}
