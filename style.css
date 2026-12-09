@@ -107,3 +107,4 @@ aside{padding-top:max(20px,env(safe-area-inset-top))}body{padding-bottom:env(saf
 /* Le bouton « Changer la photo » n'apparaît qu'avec la roue */
 body:not(.edit) .chg{display:none!important}
 .rgl{display:flex;flex-wrap:wrap;gap:8px}
+body:not(.edit) #newpage{display:none}
