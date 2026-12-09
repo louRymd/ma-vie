@@ -11,7 +11,9 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const jour=(d,o={weekday:'long',day:'numeric',month:'long'})=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o);
 /* Données : base privée Supabase de Lou. Table docs (une ligne par élément), photos dans le dossier privé « photos ».
    Les règles de la base n'ouvrent chaque ligne et chaque photo qu'au compte connecté qui l'a créée. */
-const sb=supabase.createClient(CONF.url,CONF.cle,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+/* Arrivée par le lien d'un mail d'invitation ou de mot de passe oublié : on le repère avant que l'adresse soit nettoyée */
+const ARRIVEE=/type=(invite|recovery)/.exec(location.hash)?.[1]||null;
+const sb=supabase.createClient(CONF.url,CONF.cle,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let moi=null;const SIG={};
 const photo=s=>typeof s==='string'&&s.startsWith('sb:')?(SIG[s]||''):s;
 async function signer(L){const P=[...new Set(L.filter(s=>typeof s==='string'&&s.startsWith('sb:')&&!SIG[s]))];if(!P.length)return;const {data}=await sb.storage.from('photos').createSignedUrls(P.map(s=>s.slice(3)),604800);(data||[]).forEach((d,i)=>{if(d?.signedUrl)SIG[P[i]]=d.signedUrl})}
@@ -261,7 +263,7 @@ const epargne=()=>({total:+ep().val||0,cible:+ep().cible||0});
 let regle=false; // petite roue : modifier l'objectif
 let AV=null; // recettes à encaisser, lues dans la Trésorerie de l'outil Floor
 const lireAv=async()=>{
-  AV=items.get('avenir')||null;
+  AV=items.get('avenir')||null;if(!AV)return; // lien avec Floor : seulement pour Lou, sur son Mac
   try{const a=await (await duMac('/api/avenir')).json();if(!a.ok)return;const v={kind:'avenir',ok:true,taux:a.taux,frais:a.frais,recettes:a.recettes.map(x=>({montant:x.montant,facture:x.facture})),maj:today()};
     if(JSON.stringify({...v,maj:0})!==JSON.stringify({...AV,maj:0})||AV?.maj!==v.maj)put('avenir',v);AV=v}catch(e){}
 };
@@ -367,7 +369,7 @@ const pages=()=>list('page').sort((a,b)=>a.at-b.at);
 const titreP=id=>VUES[id]?nomT('page:'+id,VUES[id][0]):items.get(id)?.title||'Sans titre';
 function nav(){
   const n=ouvertes().filter(a=>!a.goal&&!a.proj&&a.due&&a.due<today()).length,N=mise().nav||[],off=mise().navoff||[],pos=i=>{const k=N.indexOf(i);return k<0?999:k};
-  const T=[...Object.keys(VUES).filter(k=>k!=='actions'),...pages().map(p=>p.id)].map((i,k)=>[i,k]).sort((a,b)=>pos(a[0])-pos(b[0])||a[1]-b[1]).map(a=>a[0]),V=T.filter(i=>!off.includes(i));
+  const T=[...Object.keys(VUES).filter(k=>k!=='actions'&&(k!=='dubai'||items.has('j-dubai'))),...pages().map(p=>p.id)].map((i,k)=>[i,k]).sort((a,b)=>pos(a[0])-pos(b[0])||a[1]-b[1]).map(a=>a[0]),V=T.filter(i=>!off.includes(i));
   $('#nav').dataset.sg='nav';$('#nav').dataset.sk='nav';
   $('#nav').innerHTML=edit?V.map(i=>`<div class="ne" data-sid="${esc(i)}">${hd(titreP(i))}<input class="ti" id="${esc('nv_'+i)}" ${VUES[i]?`data-tt="page:${i}"`:`data-np="${esc(i)}"`} aria-label="Nom dans le menu" value="${esc(titreP(i))}">${i==='accueil'?'':`<button class="ib" data-ed="cacherp" data-id="${esc(i)}" aria-label="Retirer ${esc(titreP(i))} du menu" title="Retirer du menu">×</button>`}</div>`).join('')+(off.length?`<div class="mq">${off.filter(i=>T.includes(i)).map(i=>`<button data-ed="montrerp" data-id="${esc(i)}">${esc(titreP(i))} +</button>`).join('')}</div>`:''):V.map(i=>`<a href="#${esc(i)}" ${route===i?'aria-current="page"':''}>${esc(titreP(i))}${i==='accueil'&&n?`<i>${n}</i>`:''}</a>`).join('');
 }
@@ -590,18 +592,39 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!typing()&&!d
 addEventListener('pagehide',()=>{for(const id of [...pending.keys()])flush(id,true)});
 async function demarrer(){
   const {data:{session}}=await sb.auth.getSession();moi=session?.user||null;
+  if(ARRIVEE&&moi){history.replaceState(null,'',location.pathname+'#accueil');$('#porte').hidden=true;$('#mdp').hidden=false;$('#mdp1').focus();return}
   $('#porte').hidden=!!moi;if(!moi)return say('');
   say('Chargement…');while(!await charge())await new Promise(r=>setTimeout(r,3000));
-  if(!items.size)return importer();
+  if(!items.size)return bienvenue();
   await lireAv();go();
 }
+$('#mdp').addEventListener('submit',async e=>{
+  e.preventDefault();const a=$('#mdp1').value,b=$('#mdp2').value,m=$('#merr');
+  if(a.length<8)return m.textContent='8 caractères minimum.';if(a!==b)return m.textContent='Les deux mots de passe ne sont pas pareils.';
+  e.target.querySelector('button').disabled=true;const {error}=await sb.auth.updateUser({password:a});
+  if(error){e.target.querySelector('button').disabled=false;return m.textContent="Ça n'a pas marché, réessaie dans un instant."}
+  $('#mdp').hidden=true;demarrer2();
+});
+$('#oubli').addEventListener('click',async()=>{
+  const e=$('#pmail').value.trim();if(!e)return $('#perr').textContent="Écris d'abord ton e-mail.";
+  await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});$('#perr').textContent='Si ce compte existe, un mail vient de partir pour choisir un nouveau mot de passe.';
+});
+async function demarrer2(){$('#porte').hidden=true;say('Chargement…');while(!await charge())await new Promise(r=>setTimeout(r,3000));if(!items.size)return bienvenue();await lireAv();go()}
 $('#porte').addEventListener('submit',async e=>{
   e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('#perr').textContent='';
   const {error}=await sb.auth.signInWithPassword({email:$('#pmail').value.trim(),password:$('#pmdp').value});
   b.disabled=false;if(error)return $('#perr').textContent='E-mail ou mot de passe incorrect.';$('#pmdp').value='';demarrer();
 });
 document.addEventListener('click',async e=>{if(e.target.closest?.('[data-ed="sortir"]')){await sb.auth.signOut();location.reload()}});
-/* Première fois : reprendre les données de l'outil du Mac, photos comprises */
+/* Première fois : une appli vierge à son nom, ou (pour Lou) la copie de l'outil du Mac */
+async function bienvenue(){
+  let mac=false;try{await duMac('/api/tout');mac=true}catch(e){}
+  if(mac)return importer();
+  view.innerHTML=`<div class="pg bienv"><h1>Bienvenue</h1><p>Ton appli est prête à être remplie : tes objectifs, ton épargne, tes tâches, tes priorités de la semaine. La petite roue en haut du menu te permet de tout arranger à ta façon.</p><button class="btn" id="go1">Commencer</button></div>`;
+  $('#go1').onclick=async()=>{$('#go1').disabled=true;const D={'e-secu':{kind:'pot',title:'Mon épargne',val:0,at:1},covers:{kind:'covers',accueil:'auto'},annee:{kind:'meta',mot:''},mise:{kind:'mise',navoff:['projets']}};
+    const {error}=await sb.from('docs').upsert(Object.entries(D).map(([id,data])=>({user_id:moi.id,id,data})));if(error){$('#go1').disabled=false;return toast('Connexion difficile, réessaie.')}
+    await charge();go();};
+}
 async function importer(){
   view.innerHTML=`<div class="pg"><h1>Bienvenue</h1><p>Ta base est vide. Ouvre cette page sur ton Mac, avec l'outil Ma vie allumé, pour y copier tes données et tes photos.</p><button class="btn" id="imp">Copier depuis mon Mac</button><p class="nul" id="impm"></p></div>`;
   $('#imp').onclick=async()=>{

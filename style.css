@@ -108,3 +108,4 @@ aside{padding-top:max(20px,env(safe-area-inset-top))}body{padding-bottom:env(saf
 body:not(.edit) .chg{display:none!important}
 .rgl{display:flex;flex-wrap:wrap;gap:8px}
 body:not(.edit) #newpage{display:none}
+#mdp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(24px,calc(50vw - 200px))}#mdp h1{font-size:46px}#mdp .in,#mdp .btn{min-height:48px;font-size:17px}#oubli{font-size:14px;color:var(--soft);text-align:center}.bienv{max-width:560px}.bienv p{font-size:17px;line-height:1.5;margin:14px 0 22px}
