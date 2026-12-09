@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const items=new Map(),open=new Set(),pending=new Map(),timers=new Map();
 let adding=null,undo=null,toastT,stale=false,route='accueil',sel=null;
-const say=(t,bad)=>{$('#note').textContent=t;$('#note').classList.toggle('bad',!!bad)};
+const say=(t,bad)=>{$('#note').textContent=t;$('#note').classList.toggle('bad',!!bad);document.body.classList.toggle('attente',/Enregistrement|Chargement/.test(t))};
 const list=k=>[...items].filter(([,v])=>v.kind===k).map(([id,v])=>({id,...v}));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const jour=(d,o={weekday:'long',day:'numeric',month:'long'})=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o);
@@ -134,7 +134,7 @@ function blocs(p,L){
   const conf=mise().b?.[p]||[],pos=id=>{const i=conf.findIndex(c=>c.id===id);return i<0?999:i};
   const A=[...L.filter(b=>b&&b.h),...list('bloc').filter(b=>b.page===p).sort((a,b)=>a.at-b.at).map(b=>({id:b.id,n:b.title||TYPES[b.type][0],w:['colonnes','titre'].includes(b.type)?12:6,h:bloc(b),perso:1}))].map(b=>{const c=conf.find(c=>c.id===b.id);return {...b,w:borne(c?.w||b.w),off:!!c?.off}}).map((b,i)=>[b,i]).sort((a,b)=>pos(a[0].id)-pos(b[0].id)||a[1]-b[1]).map(a=>a[0]);
   derniers=A.map(b=>({id:b.id,w:b.w,off:b.off}));const V=A.filter(b=>!b.off),H=A.filter(b=>b.off);
-  return (edit?`<div class="eb"><b>Mode modification</b><span>Glisse par les points, renomme en cliquant sur les titres.</span><button class="btn lt" data-ed="menu">+ Ajouter un bloc</button>${conf.length?'<button class="btn lt" data-ed="raz">Remettre comme au début</button>':''}<button class="btn" data-ed="fin">Terminé</button>${H.length?`<div class="mq">Masqués : ${H.map(b=>`<button data-ed="montrer" data-id="${esc(b.id)}">${esc(b.n)} +</button>`).join('')}</div>`:''}</div>`:'')+
+  return (edit?`<div class="eb"><b>Mode modification</b><span>Glisse par les points, renomme en cliquant sur les titres.</span><button class="btn lt" data-ed="menu">+ Ajouter un bloc</button>${conf.length?'<button class="btn lt" data-ed="raz">Remettre comme au début</button>':''}<button class="btn lt" data-ed="sortir">Se déconnecter</button><button class="btn" data-ed="fin">Terminé</button>${H.length?`<div class="mq">Masqués : ${H.map(b=>`<button data-ed="montrer" data-id="${esc(b.id)}">${esc(b.n)} +</button>`).join('')}</div>`:''}</div>`:'')+
   `<div class="grille" data-sg="bloc" data-sk="${esc(p)}">${V.map(b=>`<div class="bl ${b.w<=4?'pt4':''}" data-sid="${esc(b.id)}" style="--w:${b.w}"><div class="bi">${edit?`<div class="bt">${hd(b.n)}<span>${esc(b.n)}</span><button class="ib" data-ed="moins" data-id="${esc(b.id)}" ${b.w<=3?'disabled':''} aria-label="Rétrécir ${esc(b.n)}" title="Rétrécir">−</button><button class="ib" data-ed="plus" data-id="${esc(b.id)}" ${b.w>=12?'disabled':''} aria-label="Élargir ${esc(b.n)}" title="Élargir">+</button><button class="ib" data-ed="${b.perso?'suppr':'cacher'}" data-id="${esc(b.id)}" aria-label="${b.perso?'Supprimer':'Masquer'} ${esc(b.n)}" title="${b.perso?'Supprimer':'Masquer'}">×</button></div>`:''}${b.h}</div></div>`).join('')}</div>`;
 }
 const majBlocs=f=>o=>{o.b??={};o.b[route]=f(structuredClone(derniers))};
@@ -594,7 +594,7 @@ $('#porte').addEventListener('submit',async e=>{
   const {error}=await sb.auth.signInWithPassword({email:$('#pmail').value.trim(),password:$('#pmdp').value});
   b.disabled=false;if(error)return $('#perr').textContent='E-mail ou mot de passe incorrect.';$('#pmdp').value='';demarrer();
 });
-$('#sortir')?.addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+document.addEventListener('click',async e=>{if(e.target.closest?.('[data-ed="sortir"]')){await sb.auth.signOut();location.reload()}});
 /* Première fois : reprendre les données de l'outil du Mac, photos comprises */
 async function importer(){
   view.innerHTML=`<div class="pg"><h1>Bienvenue</h1><p>Ta base est vide. Ouvre cette page sur ton Mac, avec l'outil Ma vie allumé, pour y copier tes données et tes photos.</p><button class="btn" id="imp">Copier depuis mon Mac</button><p class="nul" id="impm"></p></div>`;

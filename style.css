@@ -98,3 +98,8 @@ a.btn{text-decoration:none;display:inline-grid;place-items:center}
 aside{padding-top:max(20px,env(safe-area-inset-top))}body{padding-bottom:env(safe-area-inset-bottom)}
 #porte{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(24px,calc(50vw - 200px))}#porte h1{font-size:52px;margin-bottom:10px}#porte .btn{min-height:48px;font-size:17px}#porte .in{min-height:48px;font-size:17px}
 @media(max-width:860px){aside{padding-top:max(12px,env(safe-area-inset-top))}}
+
+/* Enregistrement discret : rien à l'écran quand tout va bien, un point près de la roue pendant l'envoi, le message seulement en cas de souci */
+#note:not(.bad){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#roue{position:relative}.attente #roue::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--b);animation:clign 1s infinite}
+@keyframes clign{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.attente #roue::after{animation:none}}
