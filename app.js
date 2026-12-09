@@ -216,7 +216,7 @@ document.addEventListener('click',e=>{
   if(ed==='style')return monStyle();
   if(ed==='tel')return installer();
   if(ed==='demandes')return demandes();
-  if(ed==='invitee'){sb.from('demandes').update({invitee:b.checked}).eq('id',+id).then(r=>{if(r.error)toast('Pas enregistré, réessaie.')});return}
+  if(ed==='invitee'){sb.from('demandes').update({invitee:b.checked}).eq('id',+id).then(r=>{if(r.error)toast('Pas enregistré, réessaie.');else alerteDemandes(true)});return}
   if(ed==='menu'){$('#dlg').innerHTML=`<h2>Ajouter un bloc</h2><div class="mods">${Object.entries(TYPES).map(([t,[n,s]])=>`<button data-ed="bloc" data-id="${t}">${n}<small>${s}</small></button>`).join('')}</div><button class="lk" data-fermer>Annuler</button>`;return $('#dlg').showModal()}
   if(ed==='bloc'){const n='k-'+uid();$('#dlg').close();put(n,{kind:'bloc',page:route,type:id,title:'',at:Date.now(),...(id==='liste'?{items:[{t:'',d:false}]}:id==='chiffre'?{unit:'€'}:{})});maj(majBlocs(L=>[...L,{id:n,w:['colonnes','titre'].includes(id)?12:6,off:false}]));frais();const el=view.querySelector(`[data-sid="${n}"]`);el?.scrollIntoView({block:'center'});return el?.querySelector('textarea')?.focus()}
   if(ed==='moins'||ed==='plus'){maj(majBlocs(L=>L.map(c=>c.id===id?{...c,w:borne(c.w+(ed==='plus'?1:-1))}:c)));frais();return view.querySelector(`[data-ed="${ed}"][data-id="${id}"]`)?.focus()}
@@ -297,6 +297,9 @@ function installer(apres){
 
 /* Demandes d'accès (page acces.html) : visibles par Lou seule */
 const LOU='6b2bcecf-d7ad-4f6c-bb8a-3105b9c7a7a4';
+async function alerteDemandes(muet){if(moi?.id!==LOU)return;const {count}=await sb.from('demandes').select('id',{count:'exact',head:true}).eq('invitee',false);
+  document.body.classList.toggle('demandes',!!count);if(count&&!muet)toast(count===1?'1 nouvelle demande d\'accès : petite roue, « Demandes d\'accès ».':`${count} nouvelles demandes d'accès : petite roue, « Demandes d'accès ».`)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)alerteDemandes()});
 async function demandes(){
   const {data,error}=await sb.from('demandes').select('id,prenom,email,le,invitee').order('le',{ascending:false});
   const L=error?[]:data;
@@ -656,7 +659,7 @@ async function demarrer(){
   $('#porte').hidden=!!moi;if(!moi)return say('');
   say('Chargement…');while(!await charge())await new Promise(r=>setTimeout(r,3000));
   if(!items.size)return bienvenue();
-  await lireAv();go();
+  await lireAv();go();alerteDemandes();
 }
 $('#mdp').addEventListener('submit',async e=>{
   e.preventDefault();const a=$('#mdp1').value,b=$('#mdp2').value,m=$('#merr');
