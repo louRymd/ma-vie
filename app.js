@@ -655,7 +655,7 @@ async function bienvenue(){
   let mac=false;try{await duMac('/api/tout');mac=true}catch(e){}
   if(mac)return importer();
   view.innerHTML=`<div class="pg bienv"><h1>Bienvenue</h1><p>Ton appli est prête à être remplie : tes objectifs, ton épargne, tes tâches, tes priorités de la semaine. D'abord, trois photos à choisir pour lui donner ton style. Ensuite, la petite roue en haut du menu te permet de tout arranger à ta façon.</p><button class="btn" id="go1">Trouver mon style</button></div>`;
-  $('#go1').onclick=()=>quiz(async(t,P)=>{const S=STYLES[t];const D={'e-secu':{kind:'pot',title:'Mon épargne',val:0,at:1},covers:{kind:'covers',accueil:'auto',pro:U(S.v),perso:P[1],orga:P[2]},album:{kind:'album',srcs:P},annee:{kind:'meta',mot:''},mise:{kind:'mise',navoff:['projets'],theme:t}};
+  $('#go1').onclick=()=>quiz(async(t,P)=>{const S=STYLES[t];const D={'e-secu':{kind:'pot',title:'Mon épargne',val:0,at:1},covers:{kind:'covers',accueil:'auto',pro:U(S.v),perso:P[1],orga:P[2]},album:{kind:'album',srcs:[...new Set([...P,U(S.v),U(S.o),U(S.s)])]},annee:{kind:'meta',mot:''},mise:{kind:'mise',navoff:['projets'],theme:t}};
     const {error}=await sb.from('docs').upsert(Object.entries(D).map(([id,data])=>({user_id:moi.id,id,data})));if(error){$('#go1').disabled=false;return toast('Connexion difficile, réessaie.')}
     await charge();go();});
 }
