@@ -103,3 +103,7 @@ aside{padding-top:max(20px,env(safe-area-inset-top))}body{padding-bottom:env(saf
 #note:not(.bad){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #roue{position:relative}.attente #roue::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--b);animation:clign 1s infinite}
 @keyframes clign{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.attente #roue::after{animation:none}}
+
+/* Le bouton « Changer la photo » n'apparaît qu'avec la roue */
+body:not(.edit) .chg{display:none!important}
+.rgl{display:flex;flex-wrap:wrap;gap:8px}

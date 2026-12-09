@@ -232,11 +232,15 @@ document.addEventListener('click',e=>{
 /* ---------- Photos ---------- */
 const U=(id,w=1400)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format`;
 const COV={accueil:U('1653554604030-995729757eb0'),pro:U('1648795181234-3d7d6e53840f',800),perso:U('1720118509152-2df877673bee',800),orga:U('1700226034367-2fb120f48dfa',800),dubai:U('1511530163412-158137b5d7a3')};
-const cov=k=>`<img src="${esc(photo(items.get('covers')?.[k]||COV[k]||U(CHOIX[k.charCodeAt(k.length-1)%6],800)))}" alt=""><button class="chg" data-act="cov" data-id="${k}">Changer la photo</button>`;
+/* Accueil : une de ses photos par jour (choix « auto »), sauf si elle en a fixé une */
+const PHOTOS=()=>{const C=items.get('covers')||{},s=JSON.stringify([items.get('album')?.srcs,Object.values(C),list('photo').map(f=>f.src),list('bloc').map(b=>b.src)]);return [...new Set(s.match(/sb:[\w./-]+/g)||[])]};
+const duJour=()=>{const P=PHOTOS();return P.length?P[Math.floor(Date.parse(today())/864e5)%P.length]:''};
+const couv=k=>{const c=items.get('covers')?.[k];return k==='accueil'&&(!c||c==='auto')?duJour():c};
+const cov=k=>`<img src="${esc(photo(couv(k)||COV[k]||U(CHOIX[k.charCodeAt(k.length-1)%6],800)))}" alt=""><button class="chg" data-act="cov" data-id="${k}">Changer la photo</button>`;
 const CHOIX=['1792121041373-48bc4cb213ca','1678630208878-b74754fb3c4d','1767713421795-ca09a9d05c38','1637730826933-54287f79e1c3','1740120424442-ccd013ec9581','1482881497185-d4a9ddbe4151','1511530163412-158137b5d7a3','1671618802338-682e248b48e8'];
 function choisir(k){
   const L=[...(items.get('album')?.srcs||[]),...CHOIX.map(i=>U(i,1400)),...(COV[k]?[COV[k]]:[])];
-  $('#dlg').innerHTML=`<h2>Choisir une photo</h2><button class="btn" data-mac="${k}">Prendre une photo sur mon Mac</button><div class="chx">${[...new Set(L)].map(s=>`<button data-src="${esc(s)}" data-k="${k}" aria-label="Choisir cette photo"><img src="${esc(photo(s.replace('w=1400','w=400')))}" alt=""></button>`).join('')}</div><button class="lk" data-fermer>Annuler</button>`;$('#dlg').showModal();
+  $('#dlg').innerHTML=`<h2>Choisir une photo</h2><div class="rgl"><button class="btn" data-mac="${k}">Prendre une photo sur cet appareil</button>${k==='accueil'?`<button class="btn lt" data-src="auto" data-k="accueil">Une photo différente chaque jour</button>`:''}</div><div class="chx">${[...new Set(L)].map(s=>`<button data-src="${esc(s)}" data-k="${k}" aria-label="Choisir cette photo"><img src="${esc(photo(s.replace('w=1400','w=400')))}" alt=""></button>`).join('')}</div><button class="lk" data-fermer>Annuler</button>`;$('#dlg').showModal();
 }
 let vers=null; // où ranger la photo choisie : une couverture ou la galerie Dubaï
 async function ranger(files,ou){

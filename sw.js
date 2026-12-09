@@ -1,5 +1,5 @@
 // L'appli s'ouvre même sans réseau : la dernière version est gardée, la nouvelle est prise dès qu'il y a du réseau.
-const C='ma-vie-v4',F=['./','index.html','app.js','style.css','manifest.json','icone-180.png','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js'];
+const C='ma-vie-v5',F=['./','index.html','app.js','style.css','manifest.json','icone-180.png','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const L=F.map(f=>new URL(f,self.registration.scope).href),u=e.request.url.split('#')[0];if(e.request.method!=='GET'||!L.includes(u))return;
