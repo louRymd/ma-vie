@@ -21,7 +21,7 @@ button{font:600 16px "Instrument Sans",system-ui,sans-serif;background:#d9ae7c;c
 button:disabled{opacity:.6}
 .petit{font-size:13px;color:#b9a692;margin-top:12px}
 #msg{min-height:1.5em;margin-top:10px;color:#f2937a}
-.merci{text-align:left}.merci h2{font:500 40px/1.1 "Cormorant Garamond",Georgia,serif;margin:18px 0 0}
+.merci{text-align:left}.suite{margin:14px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}.suite li{counter-increment:s;display:flex;gap:12px;background:#1d1511;border:1px solid #f5eadb1f;border-radius:14px;padding:12px 14px;color:#d8c8b4}.suite li::before{content:counter(s);font:600 24px/1 'Cormorant Garamond',serif;color:#d9ae7c;min-width:14px}.suite b{color:#f5eadb}.merci h2{font:500 40px/1.1 "Cormorant Garamond",Georgia,serif;margin:18px 0 0}
 </style></head><body>
 <main>
   <div class="photo"><img src="https://images.unsplash.com/photo-1541194577687-8c63bf9e7ee3?w=900&q=80&auto=format" alt=""><h1>Ma vie</h1></div>
@@ -45,7 +45,7 @@ document.getElementById('f').addEventListener('submit',async e=>{
   if(!prenom||!email)return;b.disabled=true;m.textContent='';
   const {error}=await sb.from('demandes').insert({prenom,email});
   if(error&&error.code!=='23505'){b.disabled=false;m.textContent="Ça n'a pas marché. Vérifie ton e-mail et réessaie.";return}
-  document.getElementById('bloc').innerHTML=`<div class="merci"><h2>Merci ${prenom.replace(/[<>&"']/g,'')} !</h2><p>C'est noté. Tu recevras bientôt un e-mail d'invitation (en anglais, « You have been invited ») pour choisir ton mot de passe. Pense à regarder tes spams.</p></div>`;
+  document.getElementById('bloc').innerHTML=`<div class="merci"><h2>Merci ${prenom.replace(/[<>&"']/g,'')} !</h2><p>C'est noté. Voici la suite :</p><ol class="suite"><li><b>Tu reçois un e-mail</b> en anglais, « You have been invited ». Pense à regarder tes spams.</li><li><b>Ouvre-le sur ton téléphone</b> et touche le lien.</li><li><b>Choisis ton mot de passe</b>, puis ton style parmi 10.</li><li><b>L'appli te montre</b> comment la mettre sur ton écran d'accueil, comme une vraie appli.</li></ol></div>`;
 });
 </script>
 </body></html>

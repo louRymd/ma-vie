@@ -136,7 +136,7 @@ function blocs(p,L){
   const conf=mise().b?.[p]||[],pos=id=>{const i=conf.findIndex(c=>c.id===id);return i<0?999:i};
   const A=[...L.filter(b=>b&&b.h),...list('bloc').filter(b=>b.page===p).sort((a,b)=>a.at-b.at).map(b=>({id:b.id,n:b.title||TYPES[b.type][0],w:['colonnes','titre'].includes(b.type)?12:6,h:bloc(b),perso:1}))].map(b=>{const c=conf.find(c=>c.id===b.id);return {...b,w:borne(c?.w||b.w),off:!!c?.off}}).map((b,i)=>[b,i]).sort((a,b)=>pos(a[0].id)-pos(b[0].id)||a[1]-b[1]).map(a=>a[0]);
   derniers=A.map(b=>({id:b.id,w:b.w,off:b.off}));const V=A.filter(b=>!b.off),H=A.filter(b=>b.off);
-  return (edit?`<div class="eb"><b>Mode modification</b><span>Glisse par les points, renomme en cliquant sur les titres.</span><button class="btn lt" data-ed="menu">+ Ajouter un bloc</button>${conf.length?'<button class="btn lt" data-ed="raz">Remettre comme au début</button>':''}<button class="btn lt" data-ed="style">Mon style</button>${moi?.id===LOU?'<button class="btn lt" data-ed="demandes">Demandes d\'accès</button>':''}<button class="btn lt" data-ed="sortir">Se déconnecter</button><button class="btn" data-ed="fin">Terminé</button>${H.length?`<div class="mq">Masqués : ${H.map(b=>`<button data-ed="montrer" data-id="${esc(b.id)}">${esc(b.n)} +</button>`).join('')}</div>`:''}</div>`:'')+
+  return (edit?`<div class="eb"><b>Mode modification</b><span>Glisse par les points, renomme en cliquant sur les titres.</span><button class="btn lt" data-ed="menu">+ Ajouter un bloc</button>${conf.length?'<button class="btn lt" data-ed="raz">Remettre comme au début</button>':''}<button class="btn lt" data-ed="style">Mon style</button>${moi?.id===LOU?'<button class="btn lt" data-ed="demandes">Demandes d\'accès</button>':''}<button class="btn lt" data-ed="tel">Sur mon téléphone</button><button class="btn lt" data-ed="sortir">Se déconnecter</button><button class="btn" data-ed="fin">Terminé</button>${H.length?`<div class="mq">Masqués : ${H.map(b=>`<button data-ed="montrer" data-id="${esc(b.id)}">${esc(b.n)} +</button>`).join('')}</div>`:''}</div>`:'')+
   `<div class="grille" data-sg="bloc" data-sk="${esc(p)}">${V.map(b=>`<div class="bl ${b.w<=4?'pt4':''}" data-sid="${esc(b.id)}" style="--w:${b.w}"><div class="bi">${edit?`<div class="bt">${hd(b.n)}<span>${esc(b.n)}</span><button class="ib" data-ed="moins" data-id="${esc(b.id)}" ${b.w<=3?'disabled':''} aria-label="Rétrécir ${esc(b.n)}" title="Rétrécir">−</button><button class="ib" data-ed="plus" data-id="${esc(b.id)}" ${b.w>=12?'disabled':''} aria-label="Élargir ${esc(b.n)}" title="Élargir">+</button><button class="ib" data-ed="${b.perso?'suppr':'cacher'}" data-id="${esc(b.id)}" aria-label="${b.perso?'Supprimer':'Masquer'} ${esc(b.n)}" title="${b.perso?'Supprimer':'Masquer'}">×</button></div>`:''}${b.h}</div></div>`).join('')}</div>`;
 }
 const majBlocs=f=>o=>{o.b??={};o.b[route]=f(structuredClone(derniers))};
@@ -214,6 +214,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ed]');if(!b)return;const {ed,id,k,i}=b.dataset,B=items.get(id);
   if(ed==='fin')return modifier(false);
   if(ed==='style')return monStyle();
+  if(ed==='tel')return installer();
   if(ed==='demandes')return demandes();
   if(ed==='invitee'){sb.from('demandes').update({invitee:b.checked}).eq('id',+id).then(r=>{if(r.error)toast('Pas enregistré, réessaie.')});return}
   if(ed==='menu'){$('#dlg').innerHTML=`<h2>Ajouter un bloc</h2><div class="mods">${Object.entries(TYPES).map(([t,[n,s]])=>`<button data-ed="bloc" data-id="${t}">${n}<small>${s}</small></button>`).join('')}</div><button class="lk" data-fermer>Annuler</button>`;return $('#dlg').showModal()}
@@ -272,6 +273,28 @@ const STYLES={
 const theme=()=>STYLES[mise().theme]?mise().theme:'feutre';
 const habiller=t=>{if(t&&t!=='feutre')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
 let apercu=null;const appliquerTheme=()=>habiller(apercu||mise().theme);
+/* Mettre l'appli sur son téléphone : guide pas à pas selon l'appareil */
+let invitInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();invitInstall=e});
+const PARTAGE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const PLUS='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const POINTS='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installer(apres){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),
+    dansAppli=/Instagram|FBAN|FBAV|TikTok|Snapchat|LinkedInApp/.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua),lien=location.origin+location.pathname;
+  const pas=L=>`<ol class="etapes">${L.map(([ic,t])=>`<li><span class="ic">${ic}</span><span>${t}</span></li>`).join('')}</ol>`;
+  let corps;
+  if(installee())corps=`<p>C'est déjà fait : tu es dans l'appli. 🎉</p>`;
+  else if(dansAppli)corps=`<p>Tu es dans le navigateur d'Instagram (ou d'une autre appli). Il faut d'abord ouvrir la page dans ${ios?'Safari':'Chrome'} :</p>${pas([[POINTS,`Touche les <b>trois petits points</b> en haut à droite`],['↗',`Choisis <b>« Ouvrir dans ${ios?'Safari':'le navigateur'} »</b>`],['✓','Connecte-toi, puis reviens ici avec la petite roue : « Sur mon téléphone »']])}`;
+  else if(ios)corps=(safari?'':`<p>Sur iPhone, ça marche mieux depuis <b>Safari</b>. Copie le lien et ouvre-le dans Safari :</p><p class="lien">${esc(lien)}</p>`)+pas([[PARTAGE,`Touche le bouton <b>Partager</b> (le carré avec la flèche), en bas de l'écran${safari?'':' de Safari'}`],[PLUS,`Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>`],['✓','Touche <b>« Ajouter »</b> en haut à droite']])+`<p>L'icône <b>Ma vie</b> apparaît à côté de tes applis. Ouvre-la depuis là : plein écran, et tu restes connectée.</p>`;
+  else if(android)corps=(invitInstall?`<p>Un seul geste :</p><button class="btn" data-inst>Installer Ma vie</button>`:pas([[POINTS,'Touche les <b>trois petits points</b> en haut à droite de Chrome'],[PLUS,'Choisis <b>« Ajouter à l\'écran d\'accueil »</b> ou <b>« Installer l\'application »</b>'],['✓','Confirme avec <b>« Installer »</b>']]))+`<p>L'icône <b>Ma vie</b> apparaît avec tes applis. Ouvre-la depuis là.</p>`;
+  else corps=`<p>Tu es sur un ordinateur. Pour l'avoir dans ta poche, ouvre ce lien sur ton téléphone et connecte-toi avec le même e-mail et le même mot de passe :</p><p class="lien">${esc(lien)}</p><p>Puis touche la petite roue, <b>« Sur mon téléphone »</b>, et suis les étapes. Tout ce que tu notes ici apparaît aussi là-bas.</p>`;
+  const Q=document.createElement('div');Q.id='quiz';Q.className='inst';document.body.append(Q);
+  Q.innerHTML=`<p class="pas">Dernière étape</p><h1>Mets Ma vie sur ton téléphone</h1>${corps}<div class="qbar"><button class="btn" data-fin>${apres?'C\'est bon, on y va':'Fermer'}</button></div>`;
+  Q.querySelector('[data-inst]')?.addEventListener('click',async()=>{invitInstall.prompt();await invitInstall.userChoice;invitInstall=null;Q.remove();apres?.()});
+  Q.querySelector('[data-fin]').onclick=()=>{Q.remove();apres?.()};
+}
+
 /* Demandes d'accès (page acces.html) : visibles par Lou seule */
 const LOU='6b2bcecf-d7ad-4f6c-bb8a-3105b9c7a7a4';
 async function demandes(){
@@ -660,7 +683,7 @@ async function bienvenue(){
   view.innerHTML=`<div class="pg bienv"><h1>Bienvenue</h1><p>Ton appli est prête à être remplie : tes objectifs, ton épargne, tes tâches, tes priorités de la semaine. Ton espace est privé : aucun autre compte de l'appli ne peut le voir. D'abord, choisis ton style. Ensuite, la petite roue en haut du menu te permet de tout arranger à ta façon.</p><button class="btn" id="go1">Choisir mon style</button></div>`;
   $('#go1').onclick=()=>choixStyle(async t=>{const S=STYLES[t];const D={'e-secu':{kind:'pot',title:'Mon épargne',val:0,at:1},covers:{kind:'covers',accueil:'auto',pro:U(S.p[0]),perso:U(S.p[1]),orga:U(S.p[2])},album:{kind:'album',srcs:S.p.map(x=>U(x))},annee:{kind:'meta',mot:''},mise:{kind:'mise',navoff:['projets'],theme:t}};
     const {error}=await sb.from('docs').upsert(Object.entries(D).map(([id,data])=>({user_id:moi.id,id,data})));if(error){habiller(null);return toast('Connexion difficile, réessaie.')}
-    await charge();go();});
+    await charge();go();if(!installee())installer();});
 }
 async function importer(){
   view.innerHTML=`<div class="pg"><h1>Bienvenue</h1><p>Ta base est vide. Ouvre cette page sur ton Mac, avec l'outil Ma vie allumé, pour y copier tes données et tes photos.</p><button class="btn" id="imp">Copier depuis mon Mac</button><p class="nul" id="impm"></p></div>`;
