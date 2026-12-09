@@ -45,7 +45,8 @@ document.getElementById('f').addEventListener('submit',async e=>{
   if(!prenom||!email)return;b.disabled=true;m.textContent='';
   const {error}=await sb.from('demandes').insert({prenom,email});
   if(error&&error.code!=='23505'){b.disabled=false;m.textContent="Ça n'a pas marché. Vérifie ton e-mail et réessaie.";return}
-  document.getElementById('bloc').innerHTML=`<div class="merci"><h2>Merci ${prenom.replace(/[<>&"']/g,'')} !</h2><p>C'est noté. Voici la suite :</p><ol class="suite"><li><b>Tu reçois un e-mail</b> en anglais, « You have been invited ». Pense à regarder tes spams.</li><li><b>Ouvre-le sur ton téléphone</b> et touche le lien.</li><li><b>Choisis ton mot de passe</b>, puis ton style parmi 10.</li><li><b>L'appli te montre</b> comment la mettre sur ton écran d'accueil, comme une vraie appli.</li></ol></div>`;
+  try{await sb.functions.invoke('inviter',{body:{email}})}catch(_){}
+  document.getElementById('bloc').innerHTML=`<div class="merci"><h2>Merci ${prenom.replace(/[<>&"']/g,'')} !</h2><p>C'est noté. Voici la suite :</p><ol class="suite"><li><b>Tu reçois un e-mail</b> dans la minute, en anglais, « You have been invited ». Pense à regarder tes spams.</li><li><b>Ouvre-le sur ton téléphone</b> et touche le lien.</li><li><b>Choisis ton mot de passe</b>, puis ton style parmi 10.</li><li><b>L'appli te montre</b> comment la mettre sur ton écran d'accueil, comme une vraie appli.</li></ol></div>`;
 });
 </script>
 </body></html>
