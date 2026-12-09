@@ -136,7 +136,7 @@ function blocs(p,L){
   const conf=mise().b?.[p]||[],pos=id=>{const i=conf.findIndex(c=>c.id===id);return i<0?999:i};
   const A=[...L.filter(b=>b&&b.h),...list('bloc').filter(b=>b.page===p).sort((a,b)=>a.at-b.at).map(b=>({id:b.id,n:b.title||TYPES[b.type][0],w:['colonnes','titre'].includes(b.type)?12:6,h:bloc(b),perso:1}))].map(b=>{const c=conf.find(c=>c.id===b.id);return {...b,w:borne(c?.w||b.w),off:!!c?.off}}).map((b,i)=>[b,i]).sort((a,b)=>pos(a[0].id)-pos(b[0].id)||a[1]-b[1]).map(a=>a[0]);
   derniers=A.map(b=>({id:b.id,w:b.w,off:b.off}));const V=A.filter(b=>!b.off),H=A.filter(b=>b.off);
-  return (edit?`<div class="eb"><b>Mode modification</b><span>Glisse par les points, renomme en cliquant sur les titres.</span><button class="btn lt" data-ed="menu">+ Ajouter un bloc</button>${conf.length?'<button class="btn lt" data-ed="raz">Remettre comme au début</button>':''}<button class="btn lt" data-ed="sortir">Se déconnecter</button><button class="btn" data-ed="fin">Terminé</button>${H.length?`<div class="mq">Masqués : ${H.map(b=>`<button data-ed="montrer" data-id="${esc(b.id)}">${esc(b.n)} +</button>`).join('')}</div>`:''}</div>`:'')+
+  return (edit?`<div class="eb"><b>Mode modification</b><span>Glisse par les points, renomme en cliquant sur les titres.</span><button class="btn lt" data-ed="menu">+ Ajouter un bloc</button>${conf.length?'<button class="btn lt" data-ed="raz">Remettre comme au début</button>':''}<button class="btn lt" data-ed="style">Mon style</button><button class="btn lt" data-ed="sortir">Se déconnecter</button><button class="btn" data-ed="fin">Terminé</button>${H.length?`<div class="mq">Masqués : ${H.map(b=>`<button data-ed="montrer" data-id="${esc(b.id)}">${esc(b.n)} +</button>`).join('')}</div>`:''}</div>`:'')+
   `<div class="grille" data-sg="bloc" data-sk="${esc(p)}">${V.map(b=>`<div class="bl ${b.w<=4?'pt4':''}" data-sid="${esc(b.id)}" style="--w:${b.w}"><div class="bi">${edit?`<div class="bt">${hd(b.n)}<span>${esc(b.n)}</span><button class="ib" data-ed="moins" data-id="${esc(b.id)}" ${b.w<=3?'disabled':''} aria-label="Rétrécir ${esc(b.n)}" title="Rétrécir">−</button><button class="ib" data-ed="plus" data-id="${esc(b.id)}" ${b.w>=12?'disabled':''} aria-label="Élargir ${esc(b.n)}" title="Élargir">+</button><button class="ib" data-ed="${b.perso?'suppr':'cacher'}" data-id="${esc(b.id)}" aria-label="${b.perso?'Supprimer':'Masquer'} ${esc(b.n)}" title="${b.perso?'Supprimer':'Masquer'}">×</button></div>`:''}${b.h}</div></div>`).join('')}</div>`;
 }
 const majBlocs=f=>o=>{o.b??={};o.b[route]=f(structuredClone(derniers))};
@@ -213,6 +213,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ed]');if(!b)return;const {ed,id,k,i}=b.dataset,B=items.get(id);
   if(ed==='fin')return modifier(false);
+  if(ed==='style')return monStyle();
   if(ed==='menu'){$('#dlg').innerHTML=`<h2>Ajouter un bloc</h2><div class="mods">${Object.entries(TYPES).map(([t,[n,s]])=>`<button data-ed="bloc" data-id="${t}">${n}<small>${s}</small></button>`).join('')}</div><button class="lk" data-fermer>Annuler</button>`;return $('#dlg').showModal()}
   if(ed==='bloc'){const n='k-'+uid();$('#dlg').close();put(n,{kind:'bloc',page:route,type:id,title:'',at:Date.now(),...(id==='liste'?{items:[{t:'',d:false}]}:id==='chiffre'?{unit:'€'}:{})});maj(majBlocs(L=>[...L,{id:n,w:['colonnes','titre'].includes(id)?12:6,off:false}]));frais();const el=view.querySelector(`[data-sid="${n}"]`);el?.scrollIntoView({block:'center'});return el?.querySelector('textarea')?.focus()}
   if(ed==='moins'||ed==='plus'){maj(majBlocs(L=>L.map(c=>c.id===id?{...c,w:borne(c.w+(ed==='plus'?1:-1))}:c)));frais();return view.querySelector(`[data-ed="${ed}"][data-id="${id}"]`)?.focus()}
@@ -235,7 +236,7 @@ document.addEventListener('click',e=>{
 const U=(id,w=1400)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format`;
 const COV={accueil:U('1653554604030-995729757eb0'),pro:U('1648795181234-3d7d6e53840f',800),perso:U('1720118509152-2df877673bee',800),orga:U('1700226034367-2fb120f48dfa',800),dubai:U('1511530163412-158137b5d7a3')};
 /* Accueil : une de ses photos par jour (choix « auto »), sauf si elle en a fixé une */
-const PHOTOS=()=>{const C=items.get('covers')||{},s=JSON.stringify([items.get('album')?.srcs,Object.values(C),list('photo').map(f=>f.src),list('bloc').map(b=>b.src)]);return [...new Set(s.match(/sb:[\w./-]+/g)||[])]};
+const PHOTOS=()=>{const C=items.get('covers')||{},A=(items.get('album')?.srcs||[]).filter(x=>/^https:/.test(x)),s=JSON.stringify([items.get('album')?.srcs,Object.values(C),list('photo').map(f=>f.src),list('bloc').map(b=>b.src)]);return [...new Set([...A,...(s.match(/sb:[\w./-]+/g)||[])])]};
 const duJour=()=>{const P=PHOTOS();return P.length?P[Math.floor(Date.parse(today())/864e5)%P.length]:''};
 const couv=k=>{const c=items.get('covers')?.[k];return k==='accueil'&&(!c||c==='auto')?duJour():c};
 const cov=k=>`<img src="${esc(photo(couv(k)||COV[k]||U(CHOIX[k.charCodeAt(k.length-1)%6],800)))}" alt=""><button class="chg" data-act="cov" data-id="${k}">Changer la photo</button>`;
@@ -253,6 +254,39 @@ async function ranger(files,ou){
     if(ou!=='galerie')break;
   }
 }
+
+/* ---------- Styles : quiz ville, tenue, salon ; le thème ne touche que le compte connecté ---------- */
+const STYLES={
+ feutre:{n:'Feutré',d:'Chocolat, caramel et lumière de lampe',c:['#120d0a','#2a1f18','#d9ae7c','#efe2d0'],v:'1770970389629-86cac3ef3e12',o:'1777448067392-235aec6a10e4',s:'1606425288528-4cebbfc69de7'},
+ parisienne:{n:'Parisienne',d:'Ivoire, noir et trench beige',c:['#f4efe6','#1a1a1a','#9c7b55','#e8dcc8'],v:'1581262177533-1b1760b87952',o:'1592327877233-90b9bfd92e48',s:'1725034474154-b4108c93bd3b'},
+ riviera:{n:'Riviera',d:'Villa rose, bleu méditerranée et lin blanc',c:['#f7f3ec','#16324f','#2f6fa3','#f3d9d3'],v:'1763226950354-b04f6101acd1',o:'1625158244856-e5e20f733c1f',s:'1562955867-2dd0bbe7a35c'},
+ vanille:{n:'Vanille',d:'Crème, latte et maille douce',c:['#f5efe6','#4a3b2e','#b08a5e','#ead9c0'],v:'1676487861497-621848f548a6',o:'1629580626780-7fe7fb0523e9',s:'1631679706909-1844bbd07221'},
+ oldmoney:{n:'Old money',d:'Vert anglais, cuir et touches d’or',c:['#0f1a15','#1f3028','#c6a15b','#f1ead8'],v:'1740596261028-29a7ad308157',o:'1784130625975-d2c81b9a8277',s:'1713891896907-b1ce4ee8c341'},
+ cerise:{n:'Cerise',d:'Bordeaux, velours et soirées romaines',c:['#160a0c','#2e1517','#d4566a','#f3e4df'],v:'1552076170-3b3f5c8fe1c6',o:'1562349486-3355f0c8cefa',s:'1629470937909-ee84ace7b885'}};
+const theme=()=>STYLES[mise().theme]?mise().theme:'feutre';
+const appliquerTheme=()=>{const t=mise().theme;if(t&&t!=='feutre')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
+const QZ=[['v','Choisis la ville où tu te sens le mieux'],['o','Choisis la tenue que tu porterais demain'],['s','Choisis le salon où tu aimerais vivre']];
+function melange(a){const b=[...a];for(let i=b.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[b[i],b[k]]=[b[k],b[i]]}return b}
+function quiz(fin,depuis){
+  const Q=document.createElement('div');Q.id='quiz';document.body.append(Q);const choix=[];
+  const etape=n=>{
+    if(n===QZ.length)return resultat();
+    const [k,t]=QZ[n];Q.innerHTML=`<p class="pas">${n+1} sur 3</p><h1>${t}</h1><div class="qgrid">${melange(Object.keys(STYLES)).map(s=>`<button data-s="${s}" aria-label="Choisir cette photo"><img src="${U(STYLES[s][k],600)}" alt=""></button>`).join('')}</div>${depuis?'<div class="qact"><button class="lk" data-x>Annuler</button></div>':''}`;
+    Q.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{choix.push(b.dataset.s);etape(n+1)});Q.querySelector('[data-x]')?.addEventListener('click',()=>Q.remove());Q.scrollTo(0,0);
+  };
+  const resultat=(force)=>{
+    const sc={};choix.forEach(s=>sc[s]=(sc[s]||0)+1);const max=Math.max(...Object.values(sc)),t=force||(sc[choix[2]]===max?choix[2]:Object.keys(sc).find(s=>sc[s]===max)),S=STYLES[t];
+    document.documentElement.dataset.theme=t;if(t==='feutre')delete document.documentElement.dataset.theme;
+    Q.innerHTML=`<p class="pas">Ton style</p><h1>${S.n}</h1><p>${S.d}</p><div class="qres">${choix.map((s,i)=>`<img src="${U(STYLES[s][QZ[i][0]],500)}" alt="">`).join('')}</div><div class="qact"><button class="btn" data-ok>C'est moi</button><button class="btn lt" data-autres>Voir les autres styles</button><button class="lk" data-encore>Refaire le quiz</button></div><div class="thm" hidden>${Object.entries(STYLES).map(([k,x])=>`<button data-t="${k}" aria-pressed="${k===t}"><i>${x.c.map(c=>`<b style="background:${c}"></b>`).join('')}</i>${x.n}</button>`).join('')}</div>`;
+    Q.querySelector('[data-autres]').onclick=()=>{Q.querySelector('.thm').hidden=false};
+    Q.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>resultat(b.dataset.t));
+    Q.querySelector('[data-encore]').onclick=()=>{choix.length=0;etape(0)};
+    Q.querySelector('[data-ok]').onclick=async()=>{Q.remove();await fin(t,choix.map((s,i)=>U(STYLES[s][QZ[i][0]])))};
+  };
+  etape(0);
+}
+/* Mon style, depuis la roue : refaire le quiz sans toucher aux photos déjà choisies */
+function monStyle(){quiz(async t=>{maj(o=>{o.theme=t});appliquerTheme();show()},true)}
 
 /* ---------- Épargne ---------- */
 const EP='e-secu',ep=()=>items.get(EP)||{val:0}; // une seule épargne
@@ -374,7 +408,7 @@ function nav(){
   $('#nav').innerHTML=edit?V.map(i=>`<div class="ne" data-sid="${esc(i)}">${hd(titreP(i))}<input class="ti" id="${esc('nv_'+i)}" ${VUES[i]?`data-tt="page:${i}"`:`data-np="${esc(i)}"`} aria-label="Nom dans le menu" value="${esc(titreP(i))}">${i==='accueil'?'':`<button class="ib" data-ed="cacherp" data-id="${esc(i)}" aria-label="Retirer ${esc(titreP(i))} du menu" title="Retirer du menu">×</button>`}</div>`).join('')+(off.length?`<div class="mq">${off.filter(i=>T.includes(i)).map(i=>`<button data-ed="montrerp" data-id="${esc(i)}">${esc(titreP(i))} +</button>`).join('')}</div>`:''):V.map(i=>`<a href="#${esc(i)}" ${route===i?'aria-current="page"':''}>${esc(titreP(i))}${i==='accueil'&&n?`<i>${n}</i>`:''}</a>`).join('');
 }
 function show(){
-  stale=false;const p=items.get(route);if(!VUES[route]&&p?.kind!=='page')route='accueil';nav();
+  appliquerTheme();stale=false;const p=items.get(route);if(!VUES[route]&&p?.kind!=='page')route='accueil';nav();
   if(VUES[route]){view.innerHTML=`<div class="pg">${VUES[route][1]()}</div>`;hauteur();ranger2()}else tableau(route,p);
 }
 const hauteur=()=>{if(!CSS.supports('field-sizing','content'))for(const t of view.querySelectorAll('textarea.tx')){t.style.height='auto';t.style.height=t.scrollHeight+'px'}};
@@ -586,7 +620,7 @@ async function charge(){
 let tick=0;const save0=save;save=function(id,w){tick++;save0(id,w)};
 document.addEventListener('visibilitychange',async()=>{
   if(document.hidden){for(const id of [...pending.keys()])flush(id,true)}
-  else if(!drag&&!dep&&!pending.size&&!$('#dlg').open&&await charge()){await lireAv();if(typing())stale=true;else show()}
+  else if(!drag&&!dep&&!pending.size&&!$('#dlg').open&&!$('#quiz')&&await charge()){if(!items.size)return;await lireAv();if(typing())stale=true;else show()}
 });
 document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!typing()&&!drag&&!dep)show()},150));
 addEventListener('pagehide',()=>{for(const id of [...pending.keys()])flush(id,true)});
@@ -620,10 +654,10 @@ document.addEventListener('click',async e=>{if(e.target.closest?.('[data-ed="sor
 async function bienvenue(){
   let mac=false;try{await duMac('/api/tout');mac=true}catch(e){}
   if(mac)return importer();
-  view.innerHTML=`<div class="pg bienv"><h1>Bienvenue</h1><p>Ton appli est prête à être remplie : tes objectifs, ton épargne, tes tâches, tes priorités de la semaine. La petite roue en haut du menu te permet de tout arranger à ta façon.</p><button class="btn" id="go1">Commencer</button></div>`;
-  $('#go1').onclick=async()=>{$('#go1').disabled=true;const D={'e-secu':{kind:'pot',title:'Mon épargne',val:0,at:1},covers:{kind:'covers',accueil:'auto'},annee:{kind:'meta',mot:''},mise:{kind:'mise',navoff:['projets']}};
+  view.innerHTML=`<div class="pg bienv"><h1>Bienvenue</h1><p>Ton appli est prête à être remplie : tes objectifs, ton épargne, tes tâches, tes priorités de la semaine. D'abord, trois photos à choisir pour lui donner ton style. Ensuite, la petite roue en haut du menu te permet de tout arranger à ta façon.</p><button class="btn" id="go1">Trouver mon style</button></div>`;
+  $('#go1').onclick=()=>quiz(async(t,P)=>{const S=STYLES[t];const D={'e-secu':{kind:'pot',title:'Mon épargne',val:0,at:1},covers:{kind:'covers',accueil:'auto',pro:U(S.v),perso:P[1],orga:P[2]},album:{kind:'album',srcs:P},annee:{kind:'meta',mot:''},mise:{kind:'mise',navoff:['projets'],theme:t}};
     const {error}=await sb.from('docs').upsert(Object.entries(D).map(([id,data])=>({user_id:moi.id,id,data})));if(error){$('#go1').disabled=false;return toast('Connexion difficile, réessaie.')}
-    await charge();go();};
+    await charge();go();});
 }
 async function importer(){
   view.innerHTML=`<div class="pg"><h1>Bienvenue</h1><p>Ta base est vide. Ouvre cette page sur ton Mac, avec l'outil Ma vie allumé, pour y copier tes données et tes photos.</p><button class="btn" id="imp">Copier depuis mon Mac</button><p class="nul" id="impm"></p></div>`;
