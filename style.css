@@ -138,3 +138,17 @@ html[data-theme] :is(h1,h2,h3,.logo,.name,.t2){font-weight:var(--tw,500);text-tr
 .etapes{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px;max-width:520px;counter-reset:e}.etapes li{counter-increment:e;display:flex;gap:14px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:calc(var(--rk,1)*14px);padding:14px 16px;font-size:16px}.etapes li::before{content:counter(e);font:600 22px var(--serif);color:var(--b);min-width:18px}.etapes .ic{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:calc(var(--rk,1)*10px);background:var(--f);color:var(--b);font-size:20px}
 .inst>p{max-width:520px;font-size:16px}.inst .lien{font-weight:600;word-break:break-all;background:var(--f);padding:10px 12px;border-radius:calc(var(--rk,1)*10px);user-select:all}
 .demandes #roue{position:relative}.demandes #roue::before{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--ko)}
+
+/* ---------- Dubaï à deux ---------- */
+.volets{display:flex;gap:4px;padding:4px;margin:0 0 6px;background:var(--f);border-radius:calc(var(--rk,1)*14px);max-width:420px}.volets button{flex:1;min-height:44px;font-weight:600;border-radius:calc(var(--rk,1)*11px);color:var(--ink)}.volets button[aria-selected=true]{background:var(--b);color:var(--on-b)}.vis{margin:0 0 12px}
+.barre.b3{grid-template-columns:170px minmax(0,1fr) minmax(0,1fr)}.barre .lav{margin:0}.bil{margin:14px 0 4px;font-size:17px}
+.al .qui{flex:none;width:auto;min-height:34px;padding:4px 8px;font-size:14px}.phs .al .qui{margin-left:26px}.phs .al .qui+.dt{margin-left:0}.ech{font-size:16px}
+.duo2 td:first-child{min-width:150px;white-space:normal}.part td{color:var(--soft)}.tb .part td:first-child{white-space:normal}.avec{margin:4px 0 0}
+@media(max-width:860px){.barre.b3{grid-template-columns:minmax(0,1fr)}.volets{max-width:none}}
+/* ---------- Anniversaire et horoscope ---------- */
+.horo{display:flex;gap:18px;align-items:center}.sig{flex:none;width:64px;height:64px;display:grid;place-items:center;font-size:34px;line-height:1;border:1px solid var(--b);color:var(--b);border-radius:50%}.horo h2{margin:0}.ph1{margin:4px 0 2px;font-size:18px}.horo .nul{margin:0}
+#fan{display:grid;gap:14px}#fan p{margin:0}#fan h2{margin:0}.opt{display:flex;align-items:center;font-size:15px;color:var(--ink)}.qb2{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.fete{text-align:center;position:relative;padding:12px 4px}.fete>*{position:relative}.gat{font-size:64px;line-height:1;margin:6px 0 10px}.fete h2{font-size:34px}.fete .conf{position:absolute;inset:-20px;overflow:hidden;pointer-events:none}.conf i{position:absolute;top:-14px;width:8px;height:13px;background:color-mix(in srgb,var(--b) calc(100% - var(--k)*35%),var(--n));animation:tombe 3.2s linear 2 both}@keyframes tombe{to{transform:translateY(560px) rotate(540deg)}}@media(prefers-reduced-motion:reduce){.conf{display:none}}
+.phs .al:has(.ech) .dt{margin-left:0;padding-left:0;padding-right:0;flex:0 0 112px;width:112px}.phs .al:has(.ech) .ib{width:26px}.phs .al:has(.ech){column-gap:2px}
+@media(max-width:560px){.duo2 td,.duo2 th{padding-left:3px;padding-right:3px}.duo2 th{white-space:normal}.duo2 td:first-child{min-width:104px}.duo2 td .in{min-width:60px;width:60px;padding-left:4px;padding-right:6px}.duo2 .hd{display:none}}
+#toast{width:max-content;max-width:calc(100vw - 32px)}
