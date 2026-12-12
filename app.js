@@ -457,11 +457,13 @@ function gaspard(p,A){
 ${kan('gaspard',c=>{const l=A.filter(a=>ph(a)===c.id).sort(rang),d=l.filter(a=>a.done).length;return {c:'phs '+(l.length&&d===l.length?'fini':''),h:`<h2>${nomCol('gaspard',c)}</h2>${lig(`${d} sur ${l.length}`,pct(d,l.length))}${zone('act:gaspard',c.id,l.map(a=>ligne({...a,hint:hint(a)},0,1)).join(''))}<button class="lk" data-act="gadd" data-i="${esc(c.id)}">+ Étape</button>`}})}
 <p class="nul">Règles relevées le 8 décembre 2026, à faire confirmer par ton vétérinaire avant de réserver : <a href="https://www.moccae.gov.ae/" target="_blank" rel="noopener">ministère émirien</a>, <a href="https://anivetvoyage.com/?p=952" target="_blank" rel="noopener">Anivetvoyage</a>.${p.due?'':' Fixe une date de départ plus haut : chaque étape affichera sa date limite.'}</p></details>`;
 }
+const nbtn=b=>`<button class="nb ${b.note?'a':''}" data-act="bnote" data-id="${esc(b.id)}" title="${b.note?'Voir mes notes':'Ajouter une note'}" aria-label="Notes sur ${esc(b.title||'ce poste')}">${b.note?'●':'✎'}</button>`;
+function noteB(id){const o=items.get(id);if(!o)return;const d=$('#dlg');d.innerHTML=`<h2>${esc(o.title||'Notes')}</h2><textarea class="in" id="ntb" data-nid="${esc(id)}" rows="8" placeholder="Devis, contacts, liens, ce que tu veux" aria-label="Notes">${esc(o.note||'')}</textarea><div style="text-align:right;margin-top:12px"><button class="btn" data-fermer>Fermer</button></div>`;d.dataset.nb='1';d.showModal();$('#ntb').focus()}
 const CATS=[['papiers','Papiers et visa','#d2a878','visa, Emirates ID, banque, traductions'],['voyage','Voyage','#7f9bb8','billets, bagages, déménagement'],['logement','Logement','#b9785a','caution, agence, premier loyer, meubles'],['sante','Santé et assurance','#8f9a5b','assurance, visite médicale'],['activite','Activité','#a3809a','licence, création de la société, comptable'],['gaspard','Gaspard','#c9b48a','vétérinaire, vol, cage'],['reserve','Réserve','#a89584','premiers mois sur place, imprévus']];
 const catDe=b=>CATS.some(c=>c[0]===b.cat)?b.cat:'autre';
 const tabD=(U,extra,foot)=>{const G=[...CATS,...(U.some(b=>catDe(b)==='autre')?[['autre','À classer','#8a7f76','']]:[])];
-  return `<table class="tb tbb tbd"><thead><tr><th>Poste</th><th>Prix (€)</th><th></th></tr></thead>${G.map(([k,n,c,ex])=>{const L=U.filter(b=>catDe(b)===k),t=somme(L,'prevu');return `<tbody class="zn2 cat" data-sg="ordre" data-sk="poste" style="--c:${c}"><tr class="gc"><td><span class="pt0"></span>${esc(n)}${!L.length&&ex?`<small>${esc(ex)}</small>`:''}</td><td>${t?eur(t):''}</td><td>${k!=='autre'?`<button class="ib gp2" data-act="badd" data-c="${k}" title="Ajouter dans ${esc(n)}" aria-label="Ajouter dans ${esc(n)}">+</button>`:''}</td></tr>${L.map(b=>`<tr data-sid="${esc(b.id)}"><td><div class="ch0">${hd(b.title)}${txt(b.id,'title','Poste')}</div></td><td>${num(b.id,'prevu','Prix')}</td><td>${echange(b.id)}${x('bdel',b.id)}</td></tr>`).join('')}</tbody>`}).join('')}${extra?`<tbody>${extra}</tbody>`:''}<tfoot><tr>${foot}<td></td></tr></tfoot></table>`};
-const tabB=(L,vers,extra,foot)=>`<table class="tb tbb"><thead><tr><th>Poste</th><th>Prix (€)</th><th></th></tr></thead><tbody class="zn2" data-sg="ordre" data-sk="poste">${L.map(b=>`<tr data-sid="${esc(b.id)}"><td><div class="ch0">${hd(b.title)}${txt(b.id,'title','Poste')}</div></td><td>${num(b.id,'prevu','Prix')}</td><td>${echange(b.id)}${x('bdel',b.id)}</td></tr>`).join('')}${extra||''}</tbody><tfoot><tr>${foot}<td></td></tr></tfoot></table>`;
+  return `<table class="tb tbb tbd"><thead><tr><th>Poste</th><th>Prix (€)</th><th></th></tr></thead>${G.map(([k,n,c,ex])=>{const L=U.filter(b=>catDe(b)===k),t=somme(L,'prevu');return `<tbody class="zn2 cat" data-sg="ordre" data-sk="poste" style="--c:${c}"><tr class="gc"><td><span class="pt0"></span>${esc(n)}${!L.length&&ex?`<small>${esc(ex)}</small>`:''}</td><td>${t?eur(t):''}</td><td>${k!=='autre'?`<button class="ib gp2" data-act="badd" data-c="${k}" title="Ajouter dans ${esc(n)}" aria-label="Ajouter dans ${esc(n)}">+</button>`:''}</td></tr>${L.map(b=>`<tr data-sid="${esc(b.id)}"><td><div class="ch0">${hd(b.title)}${txt(b.id,'title','Poste')}${nbtn(b)}</div></td><td>${num(b.id,'prevu','Prix')}</td><td>${echange(b.id)}${x('bdel',b.id)}</td></tr>`).join('')}</tbody>`}).join('')}${extra?`<tbody>${extra}</tbody>`:''}<tfoot><tr>${foot}<td></td></tr></tfoot></table>`};
+const tabB=(L,vers,extra,foot)=>`<table class="tb tbb"><thead><tr><th>Poste</th><th>Prix (€)</th><th></th></tr></thead><tbody class="zn2" data-sg="ordre" data-sk="poste">${L.map(b=>`<tr data-sid="${esc(b.id)}"><td><div class="ch0">${hd(b.title)}${txt(b.id,'title','Poste')}${nbtn(b)}</div></td><td>${num(b.id,'prevu','Prix')}</td><td>${echange(b.id)}${x('bdel',b.id)}</td></tr>`).join('')}${extra||''}</tbody><tfoot><tr>${foot}<td></td></tr></tfoot></table>`;
 const PH=[['Étudier','Les règles, les coûts, la faisabilité'],['Tester','Un séjour sur place en conditions réelles'],['Préparer','Papiers, activité, logement'],['Partir','Installation et premiers mois']];
 function dubai(){
   if(ESP&&items.has('cm-dubai')&&items.has('j-dubai'))return dubaiAdeux();
@@ -651,6 +653,7 @@ addEventListener('drop',e=>{
   photos([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')||/\.hei[cf]$/i.test(f.name)),[Math.max(0,snap(e.clientX-r.left-100)),Math.max(0,snap(e.clientY-r.top-60))],k?.type==='image'&&!k.src?id:null);
 });
 addEventListener('paste',e=>{const f=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));if(f.length&&$('#cv')){e.preventDefault();photos(f)}});
+view.addEventListener('dblclick',e=>{const r=e.target.closest('.tbb tr[data-sid]');if(r&&!e.target.closest('input,textarea'))return noteB(r.dataset.sid)});
 view.addEventListener('dblclick',e=>{if(e.target.id!=='cv'||!libre())return;const r=e.target.getBoundingClientRect(),id=nouvelle('note',{},[Math.max(0,snap(e.clientX-r.left)),Math.max(0,snap(e.clientY-r.top))]);redo(`[data-card="${id}"] .ttl`)});
 
 /* ---------- Saisie ---------- */
@@ -681,7 +684,8 @@ view.addEventListener('click',e=>{
     else if(act==='nbadd'){const n='cm-b-'+uid();put(n,{kind:'poste',title:'',paye:{},at:Date.now()});return frais(n+'_title')}
     else if(act==='gadd'){const n=act0('','','j-gaspard');items.get(n).ph=isNaN(+i)?i:+i;return frais(n+'_title')}
     else if(act==='badd'){const n='b-'+uid(),f=b.dataset.f,c=b.dataset.c;put(n,{kind:'poste',title:'',at:Date.now(),...(f?{freq:f}:{}),...(c?{cat:c}:{})});return frais(n+'_title')}
-    else if(act==='bfreq'){const o=items.get(id);if(o){put(id,{...o,freq:b.dataset.f||''});return frais()}}
+else if(act==='bnote')return noteB(id);
+        else if(act==='bfreq'){const o=items.get(id);if(o){put(id,{...o,freq:b.dataset.f||''});return frais()}}
     else if(act==='cadd'){const n='o-'+uid();put(n,{kind:'cond',title:'',done:false,at:Date.now()});return frais(n+'_title')}
     else if(act==='dnew')put('j-dubai',{kind:'projet',title:'Dubaï',stat:0,due:'',at:1});
     else if(act==='add'){adding=adding===id?null:id;return frais(adding?'qg':undefined)}
@@ -741,6 +745,8 @@ const MODELES=[['Page vide','Notes, listes, budgets, photos, échéances.',[]],
 ['Voyage','Départ, budget, réservations.',[['rebours',{title:'Départ',date:''}],['jauge',{title:'Budget',val:0,cible:0,unit:'€'}],['liste',{title:'À réserver',items:L0(['Transport','Logement','Assurance'])}],['note',{title:'Adresses'}]]],
 ['Documents','Contrats, échéances, numéros utiles.',[['liste',{title:'Contrats à renouveler',items:L0([''])}],['liste',{title:'Documents à jour',items:L0(["Pièce d'identité",'Passeport','Permis'])}],['note',{title:'Contacts utiles'}]]]];
 $('#newpage').addEventListener('click',()=>{$('#dlg').innerHTML=`<h2>Nouvelle page</h2><input class="in" id="np" placeholder="Nom" aria-label="Nom de la page" autocomplete="off"><div class="mods">${MODELES.map(([n,d],i)=>`<button data-m="${i}">${n}<small>${d}</small></button>`).join('')}</div><button class="lk" data-fermer>Annuler</button>`;$('#dlg').showModal()});
+$('#dlg').addEventListener('input',e=>{const t=e.target;if(t.id==='ntb'){const v=t.value;poser(t.dataset.nid,'note',v.trim()?v:'',500)}});
+$('#dlg').addEventListener('close',()=>{if($('#dlg').dataset.nb){delete $('#dlg').dataset.nb;frais()}});
 $('#dlg').addEventListener('click',e=>{
   const s=e.target.closest('[data-src]'),mc=e.target.closest('[data-mac]');
   if(s){poser('covers',s.dataset.k,s.dataset.src);$('#dlg').close();return show()}
