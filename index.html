@@ -4,7 +4,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icone-180.png"><title>Ma vie</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a1f18'/%3E%3Ccircle cx='11' cy='19' r='7' fill='%23efe2d0'/%3E%3Ccircle cx='21' cy='13' r='7' fill='%23b2906a'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Serif+Display&family=Bodoni+Moda:opsz,wght@6..96,500&family=Playfair+Display:ital,wght@0,500;0,700;1,700&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=Jost:wght@400;500;600&family=Karla:wght@400;500;700&family=Nunito+Sans:wght@400;600;700&family=EB+Garamond:wght@400;500;600&family=Manrope:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Libre+Franklin:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&family=Archivo:wght@400;600;800&family=Italiana&display=swap">
-<link rel="stylesheet" href="style.css?v=13"></head><body>
+<link rel="stylesheet" href="style.css?v=14"></head><body>
 <aside><div class="lg"><a class="logo" href="#accueil">Ma vie</a><button id="roue" aria-pressed="false" aria-label="Modifier la page" title="Modifier la page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg></button></div><nav id="nav" aria-label="Pages"></nav><button id="newpage">+ Nouvelle page</button><p id="note" role="status">Chargement…</p></aside>
 <form id="porte" hidden><h1>Ma vie</h1><label>E-mail<input class="in" id="pmail" type="email" autocomplete="username" required></label><label>Mot de passe<input class="in" id="pmdp" type="password" autocomplete="current-password" required></label><button class="btn">Entrer</button><button type="button" class="lk" id="oubli">Mot de passe oublié ?</button><p id="perr" class="ko" role="alert"></p></form>
 <form id="mdp" hidden><h1>Bienvenue</h1><p>Choisis ton mot de passe : tu le taperas une seule fois sur chaque appareil.</p><label>Mot de passe<input class="in" id="mdp1" type="password" autocomplete="new-password" required></label><label>Encore une fois<input class="in" id="mdp2" type="password" autocomplete="new-password" required></label><button class="btn">Valider</button><p id="merr" class="ko" role="alert"></p></form>
@@ -13,8 +13,8 @@
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden><span></span><button id="undo">Annuler</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="signes.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="signes.js?v=14"></script>
+<script src="app.js?v=14"></script>
 <script>
 /* Mises à jour : on vérifie à chaque ouverture et on recharge une fois quand une nouvelle version arrive */
 if("serviceWorker" in navigator){
