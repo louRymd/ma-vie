@@ -96,7 +96,7 @@ const att=(id,path)=>`id="${esc(id+'_'+path.replace(/\./g,'-'))}" data-d="${esc(
 const txt=(id,path,ph,c='')=>`<textarea rows="1" class="tx ${c}" ${att(id,path)} placeholder="${ph}" aria-label="${ph}">${esc(lire(id,path))}</textarea>`;
 const num=(id,path,l)=>`<input type="number" step="any" class="in num" ${att(id,path)} aria-label="${esc(l)}" placeholder="0" value="${lire(id,path)??''}">`;
 // Lignes calculées depuis une autre (ex. caution = 5 % du loyer) : b.lie = {de: id de la ligne de base, pct, txt}
-const numL=(b,l)=>b.lie?num(b.id,'prevu',l).replace('class="in num"','class="in num lie" readonly tabindex="-1"')+`<small class="lien">${esc(b.lie.txt||b.lie.pct+' %')}</small>`:num(b.id,'prevu',l);
+const numL=(b,l)=>b.lie?num(b.id,'prevu',l).replace('class="in num"','class="in num lie" readonly tabindex="-1"')+`<span class="lien" title="Calculé : ${esc(b.lie.txt||b.lie.pct+' %')}" aria-label="Calculé : ${esc(b.lie.txt||b.lie.pct+' %')}">*</span>`:num(b.id,'prevu',l);
 const lier=(id,v)=>list('poste').filter(b=>b.lie?.de===id).forEach(b=>{const a=v==null||v===''?null:Math.round(+v*b.lie.pct/100);poser(b.id,'prevu',a,500);const y=document.getElementById(b.id+'_prevu');if(y)y.value=a??'';const m=view.querySelector(`[data-mois="${CSS.escape(b.id)}"]`);if(m)m.value=a==null?'':Math.round(a/12*100)/100});
 const dat=(id,path,fini)=>{const v=lire(id,path)||'';return `<input type="date" class="in dt ${v&&!fini&&v<today()?'ko':''} ${v?'':'nil'}" ${att(id,path)} aria-label="Échéance" value="${esc(v)}">`};
 const chk=(id,path,l)=>`<input type="checkbox" class="ck" ${att(id,path)} aria-label="${esc(l)}" ${lire(id,path)?'checked':''}>`;
