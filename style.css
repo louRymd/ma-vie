@@ -160,3 +160,4 @@ html[data-theme] :is(h1,h2,h3,.logo,.name,.t2){font-weight:var(--tw,500);text-tr
 .tbb .ch0{position:relative}.nb{border:0;background:none;color:var(--soft);cursor:pointer;padding:0 4px;font-size:12px;opacity:0;transition:opacity .15s;flex:none}.tbb tr:hover .nb,.nb:focus-visible{opacity:.6}.nb.a{opacity:.8;color:var(--b);font-size:9px}@media(hover:none){.nb{opacity:.35}}#ntb{width:100%;resize:vertical;min-height:140px}
 
 .tbd td .in.num{min-width:0;width:78px;font-size:13px;min-height:32px;padding:4px 7px}.tba td .in.num{width:70px}.tbd th{font-size:12px}
+.rp{margin:0 0 12px}.rp[open]>summary{margin-bottom:8px}.rp>summary+.pan>h2:first-child,.rp>summary+h2.st,.rp>summary+.ph>h2{display:none}.rp>summary .gti{font-size:17px}

@@ -144,13 +144,16 @@ function bloc(b){
 const borne=w=>Math.max(3,Math.min(12,+w||6));
 let derniers=[]; // blocs de la page affichée, pour garder l'ordre complet en sauvant
 let pageB='accueil'; // page de blocs affichée (Dubaï en a deux : ensemble et ma partie)
+const REPLI=['dubai','dubai-nous'];
+const repli=(p,b)=>{if(edit||!REPLI.includes(p)||['hero','gaspard'].includes(b.id))return b.h;const k='replie:'+p+':'+b.id,m=b.h.match(/<h2[^>]*>([\s\S]*?)<\/h2>/),t=(m?m[1].replace(/<[^>]+>/g,'').trim():'')||b.n;
+  return `<details class="gd rp" data-rp="${esc(k)}" ${localStorage.getItem(k)==='1'?'':'open'}><summary class="gsum"><b class="gti">${esc(t)}</b><span class="gin"></span><span class="gch" aria-hidden="true">⌄</span></summary>${b.h}</details>`};
 function blocs(p,L){
   pageB=p;
   const conf=mise().b?.[p]||[],pos=id=>{const i=conf.findIndex(c=>c.id===id);return i>=0?i:id==='horo'?conf.findIndex(c=>c.id==='hero')+.5:999};
   const A=[...L.filter(b=>b&&b.h),...list('bloc').filter(b=>b.page===p).sort((a,b)=>a.at-b.at).map(b=>({id:b.id,n:b.title||TYPES[b.type][0],w:['colonnes','titre'].includes(b.type)?12:6,h:bloc(b),perso:1}))].map(b=>{const c=conf.find(c=>c.id===b.id);return {...b,w:borne(c?.w||b.w),off:!!c?.off}}).map((b,i)=>[b,i]).sort((a,b)=>pos(a[0].id)-pos(b[0].id)||a[1]-b[1]).map(a=>a[0]);
   derniers=A.map(b=>({id:b.id,w:b.w,off:b.off}));const V=A.filter(b=>!b.off),H=A.filter(b=>b.off);
   return (edit?`<div class="eb"><b>Mode modification</b><span>Glisse par les points, renomme en cliquant sur les titres.</span><button class="btn lt" data-ed="menu">+ Ajouter un bloc</button>${conf.length?'<button class="btn lt" data-ed="raz">Remettre comme au début</button>':''}<button class="btn lt" data-ed="style">Mon style</button><button class="btn lt" data-ed="anniv">Anniversaire et horoscope</button>${moi?.id===LOU?'<button class="btn lt" data-ed="demandes">Demandes d\'accès</button>':''}<button class="btn lt" data-ed="tel">Sur mon téléphone</button><button class="btn lt" data-ed="sortir">Se déconnecter</button><button class="btn" data-ed="fin">Terminé</button>${H.length?`<div class="mq">Masqués : ${H.map(b=>`<button data-ed="montrer" data-id="${esc(b.id)}">${esc(b.n)} +</button>`).join('')}</div>`:''}</div>`:'')+
-  `<div class="grille" data-sg="bloc" data-sk="${esc(p)}">${V.map(b=>`<div class="bl ${b.w<=4?'pt4':''}" data-sid="${esc(b.id)}" style="--w:${b.w}"><div class="bi">${edit?`<div class="bt">${hd(b.n)}<span>${esc(b.n)}</span><button class="ib" data-ed="moins" data-id="${esc(b.id)}" ${b.w<=3?'disabled':''} aria-label="Rétrécir ${esc(b.n)}" title="Rétrécir">−</button><button class="ib" data-ed="plus" data-id="${esc(b.id)}" ${b.w>=12?'disabled':''} aria-label="Élargir ${esc(b.n)}" title="Élargir">+</button><button class="ib" data-ed="${b.perso?'suppr':'cacher'}" data-id="${esc(b.id)}" aria-label="${b.perso?'Supprimer':'Masquer'} ${esc(b.n)}" title="${b.perso?'Supprimer':'Masquer'}">×</button></div>`:''}${b.h}</div></div>`).join('')}</div>`;
+  `<div class="grille" data-sg="bloc" data-sk="${esc(p)}">${V.map(b=>`<div class="bl ${b.w<=4?'pt4':''}" data-sid="${esc(b.id)}" style="--w:${b.w}"><div class="bi">${edit?`<div class="bt">${hd(b.n)}<span>${esc(b.n)}</span><button class="ib" data-ed="moins" data-id="${esc(b.id)}" ${b.w<=3?'disabled':''} aria-label="Rétrécir ${esc(b.n)}" title="Rétrécir">−</button><button class="ib" data-ed="plus" data-id="${esc(b.id)}" ${b.w>=12?'disabled':''} aria-label="Élargir ${esc(b.n)}" title="Élargir">+</button><button class="ib" data-ed="${b.perso?'suppr':'cacher'}" data-id="${esc(b.id)}" aria-label="${b.perso?'Supprimer':'Masquer'} ${esc(b.n)}" title="${b.perso?'Supprimer':'Masquer'}">×</button></div>`:''}${repli(p,b)}</div></div>`).join('')}</div>`;
 }
 const majBlocs=f=>o=>{o.b??={};o.b[pageB]=f(structuredClone(derniers))};
 const caler=b=>{const h=b.firstElementChild.getBoundingClientRect().height;b.style.gridRowEnd='span '+Math.max(1,Math.ceil((h+12)/4))};
@@ -734,6 +737,7 @@ view.addEventListener('change',e=>{
   setTimeout(frais,0);
 });
 view.addEventListener('toggle',e=>{if(e.target.matches?.('[data-gd]')&&!edit)localStorage.setItem('gaspOuvert',e.target.open?'1':'0')},true);
+view.addEventListener('toggle',e=>{const k=e.target.dataset?.rp;if(k&&!edit)localStorage.setItem(k,e.target.open?'0':'1')},true);
 view.addEventListener('focusout',e=>{if(e.target.type==='date'&&e.target.dataset.d)setTimeout(frais,0)});
 view.addEventListener('keydown',e=>{
   const t=e.target,d=t.dataset;if(e.key==='Escape'&&adding){adding=null;return frais()}
