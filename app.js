@@ -342,7 +342,9 @@ function monStyle(){choixStyle(async t=>{maj(o=>{o.theme=t});const S=STYLES[t];c
 
 /* ---------- Épargne ---------- */
 const EP='e-secu',ep=()=>items.get(EP)||{val:0}; // une seule épargne
-const postes=()=>list('poste').filter(b=>!estCm(b.id)).sort((a,b)=>rang(a,b)||a.at-b.at);
+// Remet les lignes liées d'accord avec leur ligne de base (loyer vidé = caution, commission et taxe vides)
+const synchroLies=()=>list('poste').forEach(b=>{if(!b.lie)return;const v=items.get(b.lie.de)?.prevu,a=v==null||v===''?null:Math.round(+v*b.lie.pct/100);if((b.prevu??null)!==a)poser(b.id,'prevu',a,300)});
+const postes=()=>{synchroLies();return list('poste').filter(b=>!estCm(b.id)).sort((a,b)=>rang(a,b)||a.at-b.at)};
 const envies=()=>list('envie').sort((a,b)=>!!a.done-!!b.done||rang(a,b)||a.at-b.at);
 const somme=(L,k)=>L.reduce((s,x)=>s+(+x[k]||0),0);
 const epargne=()=>({total:+ep().val||0,cible:+ep().cible||0});
