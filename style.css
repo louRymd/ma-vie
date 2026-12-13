@@ -158,3 +158,5 @@ html[data-theme] :is(h1,h2,h3,.logo,.name,.t2){font-weight:var(--tw,500);text-tr
 .bsub{font-size:13px;margin:8px 0 4px}
 .tbd .gc td{border-top:1px solid var(--line);padding-top:14px;font-family:var(--serif);font-size:18px;font-weight:500;color:var(--ink)}.tbd .gc td:nth-child(2){font-family:inherit;font-size:14px;color:var(--b)}.tbd .gc .em{display:inline-block;width:26px;font-size:15px}.tbd .gc small{display:block;font-family:var(--sans,inherit);font-weight:400;color:var(--soft);font-size:12px;white-space:normal;margin:2px 0 0 26px}.tbd .cat tr:not(.gc) td{border-top:0}.tbd .cat tr:not(.gc) td:first-child{padding-left:26px}.tbd .gc .gp2{color:var(--b);font-size:18px}
 .tbb .ch0{position:relative}.nb{border:0;background:none;color:var(--soft);cursor:pointer;padding:0 4px;font-size:12px;opacity:0;transition:opacity .15s;flex:none}.tbb tr:hover .nb,.nb:focus-visible{opacity:.6}.nb.a{opacity:.8;color:var(--b);font-size:9px}@media(hover:none){.nb{opacity:.35}}#ntb{width:100%;resize:vertical;min-height:140px}
+
+.tbd td .in.num{min-width:0;width:78px;font-size:13px;min-height:32px;padding:4px 7px}.tba td .in.num{width:70px}.tbd th{font-size:12px}
