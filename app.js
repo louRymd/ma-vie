@@ -547,8 +547,49 @@ P.length&&{id:'projets',n:'Projets en cours',w:5,h:`<section class="pan"><h2>${t
 r!==null&&{id:'routines',n:'Routines',w:5,h:`<a class="pan lien" href="#routines"><h2>${ti('b:routines','Routines de la semaine')}</h2><b>${r} %</b></a>`}]);
 }
 
+/* ---------- Mes papiers ---------- */
+/* Un papier = un document kind 'papier' (id pp-…) : titre, catégorie, date de fin de validité, fichier privé.
+   Le fichier est dans le dossier privé « photos », sous <compte>/papiers/ : seul le compte connecté peut l'ouvrir.
+   Préfixe sf: (et non sb:) pour ne pas signer tous les papiers au chargement : le lien est créé au moment d'ouvrir. */
+const PAP=[['identite','Identité','🪪','carte d\'identité, passeport, permis'],['sante','Santé','🩺','carte Vitale, mutuelle, ordonnances'],['social','Droits sociaux','📑','attestation de droits, CAF, France Travail'],['logement','Logement','🏠','bail, assurance habitation, quittances'],['impots','Impôts','🧾','avis d\'impôt, déclarations'],['vehicule','Véhicule','🚗','carte grise, assurance auto'],['travail','Travail et société','💼','Kbis, Urssaf, contrats'],['autres','Autres','📎','tout le reste']];
+let papVers=null;
+const papiersL=()=>list('papier').sort((a,b)=>(a.o??1e9)-(b.o??1e9)||a.at-b.at);
+function finP(p){if(!p.exp)return '';const n=reste(p.exp);return n<0?`<span class="ko">Expiré depuis le ${court(p.exp)}</span>`:n<=60?`<span class="pbient">Expire le ${court(p.exp)}</span>`:`<span>Valable jusqu'au ${court(p.exp)}</span>`}
+const ligneP=p=>`<div class="pap" data-sid="${esc(p.id)}"><button class="pic" data-act="pouv" data-id="${esc(p.id)}" aria-label="Ouvrir ${esc(p.title||'le document')}" title="Ouvrir">${/pdf/.test(p.type)?'PDF':'🖼'}</button><div class="at">${txt(p.id,'title','Nom du document')}<div class="pfin">${finP(p)}<label>Fin de validité ${dat(p.id,'exp',1)}</label></div></div>${x('pdel',p.id)}</div>`;
+function papiers(){
+  const L=papiersL(),bient=L.filter(p=>p.exp&&reste(p.exp)<=60);
+  return tete('Mes papiers',`<button class="btn" data-act="padd" data-id="">+ Ajouter un papier</button>`)+(bient.length?`<p class="pal">${bient.length} papier${bient.length>1?'s':''} à renouveler : ${bient.map(p=>esc(p.title||'sans nom')).join(', ')}.</p>`:'')+blocs('papiers',PAP.map(([c,t,e,ex])=>{const l=L.filter(p=>(PAP.some(k=>k[0]===p.cat)?p.cat:'autres')===c);return {id:'pap-'+c,n:t,w:6,h:`<section class="pan"><h2>${e} ${ti('b:pap-'+c,t)}</h2>${l.length?l.map(ligneP).join(''):`<p class="nul">${esc(ex)}</p>`}<button class="lk" data-act="padd" data-id="${c}">+ Ajouter</button></section>`}}));
+}
+function papChoisir(cat){if(cat){papVers=cat;return $('#fpap').click()}$('#dlg').innerHTML=`<h2>Quel genre de papier ?</h2><div class="mods">${PAP.map(([c,t,e,ex])=>`<button data-pc="${c}">${e} ${t}<small>${esc(ex)}</small></button>`).join('')}</div><button class="lk" data-fermer>Annuler</button>`;$('#dlg').showModal()}
+$('#dlg').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('#dlg').close();papVers=b.dataset.pc;$('#fpap').click()});
+async function papEnvoyer(F,cat0){
+  for(const f of F){
+    const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);if(!pdf&&!/^image\//.test(f.type)){toast('Seulement des photos ou des PDF.');continue}
+    if(f.size>25e6){toast(`${f.name} est trop lourd (25 Mo maximum).`);continue}
+    say('Enregistrement du document…');
+    try{
+      const blob=pdf?f:await reduire2(f),id='pp-'+uid(),p=`${moi.id}/papiers/${id}.${pdf?'pdf':'jpg'}`,type=pdf?'application/pdf':'image/jpeg';
+      const {error}=await sb.storage.from('photos').upload(p,blob,{contentType:type});if(error)throw error;
+      const cat=cat0||'autres',nom=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/^(IMG|image|Photo|Scan)\s?\d*$/i,'').trim();
+      put(id,{kind:'papier',title:nom,cat,exp:'',f:'sf:'+p,type,at:Date.now()});say('Tout est enregistré.');frais(id+'_title');
+    }catch(e){say("Le document n'est pas passé. Réessaie.",true)}
+  }
+}
+/* Les papiers restent lisibles : on garde plus de détails que pour les photos */
+async function reduire2(f){const b=await createImageBitmap(f),k=Math.min(1,2400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+async function papOuvrir(id){
+  const p=items.get(id);if(!p?.f)return;const d=$('#dlg');d.innerHTML=`<h2>${esc(p.title||'Document')}</h2><p class="nul">Ouverture…</p>`;d.showModal();
+  const {data,error}=await sb.storage.from('photos').createSignedUrl(p.f.slice(3),600);
+  if(error||!data?.signedUrl){d.innerHTML=`<h2>${esc(p.title||'Document')}</h2><p class="ko">Impossible de l'ouvrir pour l'instant.</p><button class="btn" data-fermer>Fermer</button>`;return}
+  const u=data.signedUrl,pdf=/pdf/.test(p.type);
+  d.innerHTML=`<h2>${esc(p.title||'Document')}</h2>${pdf?'':`<img class="pvue" src="${esc(u)}" alt="${esc(p.title||'Document')}">`}<div class="pbt"><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${pdf?'Ouvrir le PDF':'Ouvrir en grand'}</a><select class="in" data-pcat="${esc(id)}" aria-label="Catégorie">${PAP.map(([c,t])=>`<option value="${c}" ${p.cat===c?'selected':''}>${t}</option>`).join('')}</select><button class="btn lt" data-fermer>Fermer</button></div>`;
+}
+function papSuppr(id){const old=items.get(id);items.delete(id);save(id);frais();let garde=false;toast('Document supprimé.',()=>{garde=true;put(id,old);frais()});setTimeout(()=>{if(!garde&&!items.has(id)&&old?.f)sb.storage.from('photos').remove([old.f.slice(3)])},9000)}
+$('#fpap').addEventListener('change',e=>{const c=papVers;papVers=null;papEnvoyer([...e.target.files],c);e.target.value=''});
+$('#dlg').addEventListener('change',e=>{const c=e.target.dataset.pcat;if(c){poser(c,'cat',e.target.value);show()}});
+
 /* ---------- Navigation ---------- */
-const VUES={accueil:['Accueil',accueil],objectifs:['Objectifs 2027',objectifs],dubai:['Dubaï',dubai],projets:['Projets',projetsVue],epargne:['Épargne',finances],routines:['Routines',habitudes],actions:['Actions',actionsVue]};
+const VUES={accueil:['Accueil',accueil],objectifs:['Objectifs 2027',objectifs],dubai:['Dubaï',dubai],projets:['Projets',projetsVue],epargne:['Épargne',finances],routines:['Routines',habitudes],papiers:['Mes papiers',papiers],actions:['Actions',actionsVue]};
 const pages=()=>list('page').sort((a,b)=>a.at-b.at);
 const titreP=id=>VUES[id]?nomT('page:'+id,VUES[id][0]):items.get(id)?.title||'Sans titre';
 function nav(){
@@ -695,6 +736,9 @@ view.addEventListener('click',e=>{
     else if(act==='gadd'){const n=act0('','','j-gaspard');items.get(n).ph=isNaN(+i)?i:+i;return frais(n+'_title')}
     else if(act==='badd'){const n='b-'+uid(),f=b.dataset.f,c=b.dataset.c;put(n,{kind:'poste',title:'',at:Date.now(),...(f?{freq:f}:{}),...(c?{cat:c}:{})});return frais(n+'_title')}
 else if(act==='bnote')return noteB(id);
+    else if(act==='padd')return papChoisir(id);
+    else if(act==='pouv')return papOuvrir(id);
+    else if(act==='pdel')return papSuppr(id);
         else if(act==='bfreq'){const o=items.get(id);if(o){put(id,{...o,freq:b.dataset.f||''});return frais()}}
     else if(act==='cadd'){const n='o-'+uid();put(n,{kind:'cond',title:'',done:false,at:Date.now()});return frais(n+'_title')}
     else if(act==='dnew')put('j-dubai',{kind:'projet',title:'Dubaï',stat:0,due:'',at:1});
