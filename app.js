@@ -551,7 +551,7 @@ r!==null&&{id:'routines',n:'Routines',w:5,h:`<a class="pan lien" href="#routines
 /* Un papier = un document kind 'papier' (id pp-…) : titre, catégorie, date de fin de validité, fichier privé.
    Le fichier est dans le dossier privé « photos », sous <compte>/papiers/ : seul le compte connecté peut l'ouvrir.
    Préfixe sf: (et non sb:) pour ne pas signer tous les papiers au chargement : le lien est créé au moment d'ouvrir. */
-const PAP=[['identite','Identité','🪪','carte d\'identité, passeport, permis'],['sante','Santé','🩺','carte Vitale, mutuelle, ordonnances'],['social','Droits sociaux','📑','attestation de droits, CAF, France Travail'],['logement','Logement','🏠','bail, assurance habitation, quittances'],['impots','Impôts','🧾','avis d\'impôt, déclarations'],['vehicule','Véhicule','🚗','carte grise, assurance auto'],['travail','Travail et société','💼','Kbis, Urssaf, contrats'],['autres','Autres','📎','tout le reste']];
+const PAP=[['identite','Identité','🪪','carte d\'identité, passeport, permis'],['sante','Santé','🩺','carte Vitale, mutuelle, ordonnances'],['social','Droits sociaux','📑','attestation de droits, CAF, France Travail'],['logement','Logement','🏠','bail, assurance habitation, quittances'],['impots','Impôts','🧾','avis d\'impôt, déclarations'],['vehicule','Véhicule','🚗','carte grise, assurance auto'],['travail','Pro','💼','Kbis, Urssaf, contrats, fiches de paie'],['autres','Autres','📎','tout le reste']];
 let papVers=null;
 const papiersL=()=>list('papier').sort((a,b)=>(a.o??1e9)-(b.o??1e9)||a.at-b.at);
 function finP(p){if(!p.exp)return '';const n=reste(p.exp);return n<0?`<span class="ko">Expiré depuis le ${court(p.exp)}</span>`:n<=60?`<span class="pbient">Expire le ${court(p.exp)}</span>`:`<span>Valable jusqu'au ${court(p.exp)}</span>`}
