@@ -556,9 +556,34 @@ let papVers=null;
 const papiersL=()=>list('papier').sort((a,b)=>(a.o??1e9)-(b.o??1e9)||a.at-b.at);
 function finP(p){if(!p.exp)return '';const n=reste(p.exp);return n<0?`<span class="ko">Expiré depuis le ${court(p.exp)}</span>`:n<=60?`<span class="pbient">Expire le ${court(p.exp)}</span>`:`<span>Valable jusqu'au ${court(p.exp)}</span>`}
 const ligneP=p=>`<div class="pap" data-sid="${esc(p.id)}"><button class="pic" data-act="pouv" data-id="${esc(p.id)}" aria-label="Ouvrir ${esc(p.title||'le document')}" title="Ouvrir">${/pdf/.test(p.type)?'PDF':'🖼'}</button><div class="at">${txt(p.id,'title','Nom du document')}<div class="pfin">${finP(p)}<label>Fin de validité ${dat(p.id,'exp',1)}</label></div></div>${x('pdel',p.id)}</div>`;
+
+/* Verrou Face ID (ou Touch ID) de Mes papiers, réglé appareil par appareil : une clé d'accès créée sur l'appareil, demandée à chaque ouverture de la page.
+   Il protège d'un téléphone laissé ouvert ; les fichiers restent de toute façon réservés au compte connecté. Secours : le mot de passe du compte. */
+const B64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),DE64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let papLibre=0,bioOk=null;
+const papCle=()=>localStorage.getItem('papVerrou:'+(moi?.id||''));
+const papFerme=()=>!!papCle()&&!papLibre;
+if(window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{bioOk=v;if(route==='papiers')frais()}).catch(()=>bioOk=false);else bioOk=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&papLibre){papLibre=0;if(route==='papiers'){$('#dlg').open&&$('#dlg').close();show()}}});
+addEventListener('hashchange',()=>{if(location.hash!=='#papiers')papLibre=0});
+function papVerrouVue(){return tete('Mes papiers')+`<section class="pan pverr"><div class="pcad" aria-hidden="true">🔒</div><h2>Page verrouillée</h2><p class="nul">Tes papiers s'ouvrent avec Face ID.</p><button class="btn" data-act="pdev">Déverrouiller</button><button class="lk" data-act="pmdp">Utiliser mon mot de passe</button></section>`}
+async function papActiver(){
+  try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Ma vie'},user:{id:new TextEncoder().encode(moi.id),name:moi.email||'moi',displayName:'Mes papiers'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+    localStorage.setItem('papVerrou:'+moi.id,B64(c.rawId));papLibre=1;toast('Face ID activé sur cet appareil.');frais()}
+  catch(e){toast("Face ID n'a pas pu être activé.")}
+}
+async function papDeverrouiller(){
+  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:DE64(papCle()),transports:['internal']}],userVerification:'required',timeout:60000}});papLibre=1;show()}
+  catch(e){toast("Pas reconnue. Réessaie, ou utilise ton mot de passe.")}
+}
+function papMdp(){const d=$('#dlg');d.innerHTML=`<h2>Mon mot de passe</h2><form id="pmf"><input class="in" id="pmp" type="password" autocomplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe"><p class="ko" id="pme" role="alert"></p><div class="pbt"><button type="button" class="btn lt" data-fermer>Annuler</button><button class="btn">Ouvrir</button></div></form>`;d.showModal();$('#pmp').focus();
+  $('#pmf').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:moi.email,password:$('#pmp').value});if(error){$('#pme').textContent='Mot de passe incorrect.';return}d.close();papLibre=1;show()}}
+function papDesactiver(){localStorage.removeItem('papVerrou:'+moi.id);toast('Face ID retiré de cet appareil.');frais()}
+const papReglage=()=>bioOk?(papCle()?`<button class="lk pfid" data-act="poff">Retirer Face ID sur cet appareil</button>`:`<button class="lk pfid" data-act="pon">🔒 Protéger cette page avec Face ID</button>`):'';
 function papiers(){
+  if(papFerme())return papVerrouVue();
   const L=papiersL(),bient=L.filter(p=>p.exp&&reste(p.exp)<=60);
-  return tete('Mes papiers',`<button class="btn" data-act="padd" data-id="">+ Ajouter un papier</button>`)+(bient.length?`<p class="pal">${bient.length} papier${bient.length>1?'s':''} à renouveler : ${bient.map(p=>esc(p.title||'sans nom')).join(', ')}.</p>`:'')+blocs('papiers',PAP.map(([c,t,e,ex])=>{const l=L.filter(p=>(PAP.some(k=>k[0]===p.cat)?p.cat:'autres')===c);return {id:'pap-'+c,n:t,w:6,h:`<section class="pan"><h2>${e} ${ti('b:pap-'+c,t)}</h2>${l.length?l.map(ligneP).join(''):`<p class="nul">${esc(ex)}</p>`}<button class="lk" data-act="padd" data-id="${c}">+ Ajouter</button></section>`}}));
+  return tete('Mes papiers',`<button class="btn" data-act="padd" data-id="">+ Ajouter un papier</button>`)+(bient.length?`<p class="pal">${bient.length} papier${bient.length>1?'s':''} à renouveler : ${bient.map(p=>esc(p.title||'sans nom')).join(', ')}.</p>`:'')+blocs('papiers',PAP.map(([c,t,e,ex])=>{const l=L.filter(p=>(PAP.some(k=>k[0]===p.cat)?p.cat:'autres')===c);return {id:'pap-'+c,n:t,w:6,h:`<section class="pan"><h2>${e} ${ti('b:pap-'+c,t)}</h2>${l.length?l.map(ligneP).join(''):`<p class="nul">${esc(ex)}</p>`}<button class="lk" data-act="padd" data-id="${c}">+ Ajouter</button></section>`}}))+`<p class="pfp">${papReglage()}</p>`;
 }
 function papChoisir(cat){if(cat){papVers=cat;return $('#fpap').click()}$('#dlg').innerHTML=`<h2>Quel genre de papier ?</h2><div class="mods">${PAP.map(([c,t,e,ex])=>`<button data-pc="${c}">${e} ${t}<small>${esc(ex)}</small></button>`).join('')}</div><button class="lk" data-fermer>Annuler</button>`;$('#dlg').showModal()}
 $('#dlg').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;$('#dlg').close();papVers=b.dataset.pc;$('#fpap').click()});
@@ -739,6 +764,10 @@ else if(act==='bnote')return noteB(id);
     else if(act==='padd')return papChoisir(id);
     else if(act==='pouv')return papOuvrir(id);
     else if(act==='pdel')return papSuppr(id);
+    else if(act==='pon')return papActiver();
+    else if(act==='poff')return papDesactiver();
+    else if(act==='pdev')return papDeverrouiller();
+    else if(act==='pmdp')return papMdp();
         else if(act==='bfreq'){const o=items.get(id);if(o){put(id,{...o,freq:b.dataset.f||''});return frais()}}
     else if(act==='cadd'){const n='o-'+uid();put(n,{kind:'cond',title:'',done:false,at:Date.now()});return frais(n+'_title')}
     else if(act==='dnew')put('j-dubai',{kind:'projet',title:'Dubaï',stat:0,due:'',at:1});
