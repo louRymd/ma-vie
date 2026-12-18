@@ -536,7 +536,7 @@ function aFaire(){
 const prios=l=>{const id='s-'+l,P=lire(id,'prio')||[];return P.map((p,i)=>`<div class="al ${p.d?'done':''}">${chk(id,`prio.${i}.d`,'Priorité faite')}<div class="at">${txt(id,`prio.${i}.t`,`Priorité ${i+1}`)}</div><button class="ib" data-act="priodel" data-id="${esc(id)}" data-i="${i}" aria-label="Retirer la priorité ${i+1}">×</button></div>`).join('')+`<button class="lk" data-act="prioadd" data-id="${esc(id)}">+ Priorité</button>`};
 function accueil(){
   const t=today(),G=goals(),O=ouvertes(),r=taux(lundi()),dj=jour(t),P=projets().filter(p=>!VOY.includes(p.id)&&!['0','3'].includes(dans('projets',p.stat))),D=items.get('j-dubai'),f=G.filter(g=>g.done).length,S=G.filter(g=>g.star&&!g.done);
-  return blocs('accueil',[{id:'hero',n:'Bandeau',w:12,h:`<section class="hero bas2">${cov('accueil')}<div><h1>${dj[0].toUpperCase()+dj.slice(1)}</h1></div></section>`},
+  return blocs('accueil',[{id:'hero',n:'Bandeau',w:12,h:`<section class="hero bas2">${cov('accueil')}<div><h1>${dj[0].toUpperCase()+dj.slice(1)}</h1>${mantra()?`<p class="mant">${esc(mantra())}</p>`:''}</div></section>`},
 horo()&&{id:'horo',n:'Horoscope',w:12,h:horo()},
 {id:'ep',n:'Épargne',w:7,h:`<a class="pan creme" href="#epargne"><h2>${ti('b:ep','Mon épargne')}</h2><div class="gros" style="margin-bottom:0"><b>${eur(epargne().total)}</b></div></a>`},
 {id:'prios',n:'Priorités',w:5,h:`<section class="pan"><h2>${ti('b:prios','Priorités de la semaine')}</h2>${prios(lundi())}</section>`},
@@ -613,8 +613,57 @@ function papSuppr(id){const old=items.get(id);items.delete(id);save(id);frais();
 $('#fpap').addEventListener('change',e=>{const c=papVers;papVers=null;papEnvoyer([...e.target.files],c);e.target.value=''});
 $('#dlg').addEventListener('change',e=>{const c=e.target.dataset.pcat;if(c){poser(c,'cat',e.target.value);show()}});
 
+/* ---------- Vision board 2027 et mantra ---------- */
+/* Une image = un document kind 'vision' (id vb-…) : src (photo privée sb:), mot (phrase posée dessus), th (thème), o (ordre).
+   Le mantra est le document 'mantra' (text) : affiché en tête du vision board et sur le bandeau de l'accueil. Phrases neutres en genre. */
+const VTH=[['moi','Moi','✨','Comment je veux me sentir fin 2027 ?',['Confiance','Je suis fière de moi','Rayonner']],['pro','Pro','💼','Où en est mon activité ?',['Mon entreprise grandit','Des clients qui me ressemblent','Indépendance']],['argent','Argent','💶',"Combien j'ai de côté, qu'est-ce que je m'offre ?",['Liberté financière','Objectif épargne atteint','Investir en moi']],['voyage','Voyages','✈️','Où je pars cette année ?',['Partir','Voir le monde','Le grand départ']],['maison','Chez moi','🏠','À quoi ressemble mon chez-moi ?',['Mon cocon','La lumière du matin','Chez moi, enfin']],['corps','Santé et corps','🌿','Comment je prends soin de moi ?',['Énergie','Bouger chaque jour','Dormir, respirer']],['amour','Amour et amitiés','💛','Avec qui je partage tout ça ?',['Bien entourée','Les gens qui comptent','Rire fort']],['fun','Plaisirs','🎉','Qu\'est-ce qui me fait vibrer ?',['Oser','Dire oui','Profiter']]];
+const MANTRAS=["Je construis la vie que je veux, un pas après l'autre.","Oser, c'est déjà avancer.","Moins de doute, plus d'action.","Calme, focus, confiance.","Fais-le avec peur s'il le faut, mais fais-le.","Ce que je sème en 2027, je le récolte longtemps.","Une année pour moi.","Chaque jour compte.","Je vais plus loin que ce que j'imaginais.","Doucement, mais sûrement."];
+let visCtx=null,visPlein=false;
+const visL=()=>list('vision').sort((a,b)=>(a.o??1e9)-(b.o??1e9)||a.at-b.at);
+const mantra=()=>(items.get('mantra')?.text||'').trim();
+function vision(){
+  const L=visL(),n=t=>L.filter(v=>v.th===t).length;
+  if(visPlein)return `<div class="vbplein"><button class="btn lt vbx" data-act="vplein">Fermer</button>${mantra()?`<p class="mant gr">${esc(mantra())}</p>`:''}<div class="vb">${L.map(v=>tuileV(v,1)).join('')}</div></div>`;
+  return tete('Vision board 2027',`<span class="vbh">${L.length?'<button class="btn lt" data-act="vplein">Plein écran</button>':''}<button class="btn" data-act="vadd" data-id="">+ Ajouter des images</button></span>`)+blocs('vision',[
+    {id:'mantra',n:'Mon mantra',w:12,h:`<section class="pan mantp"><h2>${ti('b:mantra','Mon mantra 2027')}</h2><textarea rows="1" class="tx mant" ${att('mantra','text')} placeholder="Une phrase qui te porte toute l'année" aria-label="Mon mantra">${esc(items.get('mantra')?.text||'')}</textarea><p class="nul">Il s'affiche aussi sur ton accueil. <button class="lk" data-act="vmant">Des idées ?</button></p></section>`},
+    {id:'aide',n:'Pour m\'aider',w:12,h:`<section class="pan"><h2>${ti('b:aide','Un thème après l\'autre')}</h2><div class="vth">${VTH.map(([k,t,e,q])=>`<button data-act="vadd" data-id="${k}" class="${n(k)?'ok2':''}"><b>${e} ${t}</b><small>${esc(q)}</small><i>${n(k)?`${n(k)} image${n(k)>1?'s':''}`:'+ Ajouter'}</i></button>`).join('')}</div></section>`},
+    {id:'board',n:'Mon tableau',w:12,h:L.length?`<div class="vb">${L.map(v=>tuileV(v)).join('')}</div>`:`<button class="depot vbvide" data-act="vadd" data-id="">Ajoute tes premières images : photos de ton téléphone, captures Pinterest, lieux, objets, tenues…</button>`}]);
+}
+const tuileV=(v,ro)=>`<figure class="vbt" ${ro?'':`data-act2="vedit" data-id="${esc(v.id)}" tabindex="0" role="button" aria-label="Modifier cette image"`}><img src="${esc(photo(v.src))}" alt="${esc(v.mot||'')}" loading="lazy">${v.mot?`<figcaption>${esc(v.mot)}</figcaption>`:''}</figure>`;
+function visAjouter(th){
+  const T=VTH.find(t=>t[0]===th),d=$('#dlg');
+  d.innerHTML=`<h2>${T?`${T[2]} ${T[1]}`:'Ajouter des images'}</h2>${T?`<p class="nul">${esc(T[3])}</p>`:`<label class="vlab">Thème<select class="in" id="vth"><option value="">Sans thème</option>${VTH.map(([k,t,e])=>`<option value="${k}">${e} ${t}</option>`).join('')}</select></label>`}<label class="vlab">Une phrase sur l'image (facultatif)<input class="in" id="vmot" autocomplete="off" placeholder="Un mot, une phrase"></label>${T?`<div class="sug">${T[4].map(m=>`<button type="button" data-vm="${esc(m)}">${esc(m)}</button>`).join('')}</div>`:''}<div class="pbt"><button class="btn lt" data-fermer>Annuler</button><button class="btn" data-vgo="${esc(th||'')}">Choisir des photos</button></div>`;
+  d.showModal();
+}
+function visModifier(id){
+  const v=items.get(id);if(!v)return;const d=$('#dlg');
+  d.innerHTML=`<img class="pvue" src="${esc(photo(v.src))}" alt=""><label class="vlab">Phrase sur l'image<input class="in" id="vmot" autocomplete="off" value="${esc(v.mot||'')}"></label><label class="vlab">Thème<select class="in" id="vth"><option value="">Sans thème</option>${VTH.map(([k,t,e])=>`<option value="${k}" ${v.th===k?'selected':''}>${e} ${t}</option>`).join('')}</select></label><div class="pbt"><button class="btn lt" data-vdel="${esc(id)}">Retirer</button><button class="btn lt" data-vmov="${esc(id)}" data-i="-1" aria-label="Avancer">←</button><button class="btn lt" data-vmov="${esc(id)}" data-i="1" aria-label="Reculer">→</button><button class="btn" data-vok="${esc(id)}">Enregistrer</button></div>`;
+  d.showModal();
+}
+function visMantras(){const d=$('#dlg');d.innerHTML=`<h2>Des idées de mantra</h2><p class="nul">Touche celle qui te parle, tu pourras la changer ensuite.</p><div class="mods">${MANTRAS.map(m=>`<button data-vman="${esc(m)}">${esc(m)}</button>`).join('')}</div><button class="lk" data-fermer>Fermer</button>`;d.showModal()}
+async function visEnvoyer(F){
+  const c=visCtx||{};visCtx=null;let premier=true;
+  for(const f of F){if(!/^image\//.test(f.type)){toast('Seulement des images.');continue}
+    try{say('Ajout de la photo…');const {src}=await api('POST','/api/image',f,'');put('vb-'+uid(),{kind:'vision',src,mot:premier?c.mot||'':'',th:c.th||'',at:Date.now()});premier=false;frais()}
+    catch(e){say('Photo non ajoutée. Essaie en JPG ou PNG.',true)}}
+  if(!premier)say('Tout est enregistré.');
+}
+addEventListener('hashchange',()=>{if(visPlein){visPlein=false;document.body.classList.remove('vbfull')}});
+$('#fvis').addEventListener('change',e=>{visEnvoyer([...e.target.files]);e.target.value=''});
+$('#dlg').addEventListener('click',e=>{
+  const t=e.target.closest('[data-vm],[data-vgo],[data-vok],[data-vdel],[data-vmov],[data-vman]');if(!t)return;const d=t.dataset,dlg=$('#dlg');
+  if(d.vm!==undefined){$('#vmot').value=d.vm;return}
+  if(d.vgo!==undefined){visCtx={th:d.vgo||$('#vth')?.value||'',mot:$('#vmot').value.trim()};dlg.close();return $('#fvis').click()}
+  if(d.vok){const v=items.get(d.vok);put(d.vok,{...v,mot:$('#vmot').value.trim(),th:$('#vth').value});dlg.close();return frais()}
+  if(d.vdel){const id=d.vdel,old=items.get(id);dlg.close();items.delete(id);save(id);frais();return toast('Image retirée.',()=>{put(id,old);frais()})}
+  if(d.vmov){const L=visL(),i=L.findIndex(v=>v.id===d.vmov),j=i+(+d.i);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];L.forEach((v,n)=>{if(v.o!==n){items.get(v.id).o=n;save(v.id)}});return frais()}
+  if(d.vman){const m=items.get('mantra')||{kind:'mantra',text:''};put('mantra',{...m,kind:'mantra',text:d.vman});dlg.close();return frais()}
+});
+view.addEventListener('click',e=>{const f=e.target.closest('[data-act2="vedit"]');if(f&&!edit)visModifier(f.dataset.id)});
+view.addEventListener('keydown',e=>{const f=e.target.closest?.('[data-act2="vedit"]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();visModifier(f.dataset.id)}});
+
 /* ---------- Navigation ---------- */
-const VUES={accueil:['Accueil',accueil],objectifs:['Objectifs 2027',objectifs],dubai:['Dubaï',dubai],projets:['Projets',projetsVue],epargne:['Épargne',finances],routines:['Routines',habitudes],papiers:['Mes papiers',papiers],actions:['Actions',actionsVue]};
+const VUES={accueil:['Accueil',accueil],objectifs:['Objectifs 2027',objectifs],dubai:['Dubaï',dubai],projets:['Projets',projetsVue],epargne:['Épargne',finances],routines:['Routines',habitudes],vision:['Vision board 2027',vision],papiers:['Mes papiers',papiers],actions:['Actions',actionsVue]};
 const pages=()=>list('page').sort((a,b)=>a.at-b.at);
 const titreP=id=>VUES[id]?nomT('page:'+id,VUES[id][0]):items.get(id)?.title||'Sans titre';
 function nav(){
@@ -768,6 +817,9 @@ else if(act==='bnote')return noteB(id);
     else if(act==='poff')return papDesactiver();
     else if(act==='pdev')return papDeverrouiller();
     else if(act==='pmdp')return papMdp();
+    else if(act==='vadd')return visAjouter(id);
+    else if(act==='vmant')return visMantras();
+    else if(act==='vplein'){visPlein=!visPlein;document.body.classList.toggle('vbfull',visPlein);show();return scrollTo(0,0)}
         else if(act==='bfreq'){const o=items.get(id);if(o){put(id,{...o,freq:b.dataset.f||''});return frais()}}
     else if(act==='cadd'){const n='o-'+uid();put(n,{kind:'cond',title:'',done:false,at:Date.now()});return frais(n+'_title')}
     else if(act==='dnew')put('j-dubai',{kind:'projet',title:'Dubaï',stat:0,due:'',at:1});
