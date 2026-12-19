@@ -172,3 +172,5 @@ html[data-theme] :is(h1,h2,h3,.logo,.name,.t2){font-weight:var(--tw,500);text-tr
 .vb{columns:4 200px;column-gap:10px}.vbt{margin:0 0 10px;position:relative;break-inside:avoid;cursor:pointer;border-radius:calc(var(--rk,1)*12px);overflow:hidden}.vbt img{width:100%;display:block}.vbt figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-family:var(--serif);font-size:18px;line-height:1.2}.vbvide{width:100%;min-height:160px}
 .vlab{display:grid;gap:4px;margin:10px 0;font-size:14px;color:var(--soft)}.vlab+.sug{margin-bottom:10px}
 body.vbfull{display:block}body.vbfull aside{display:none}.vbplein{padding:10px 0}.vbplein .gr{text-align:center;margin:10px auto 18px;max-width:800px}.vbx{position:fixed;top:12px;right:12px;z-index:5}
+
+.vbud{max-width:260px;margin:2px 0 8px}.vbud button{min-height:36px}
