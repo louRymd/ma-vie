@@ -176,3 +176,4 @@ body.vbfull{display:block}body.vbfull aside{display:none}.vbplein{padding:10px 0
 .vbud{max-width:260px;margin:2px 0 8px}.vbud button{min-height:36px}
 
 .pchip{border:1px solid var(--line,rgba(255,255,255,.15));background:none;color:var(--soft);border-radius:99px;font-size:10.5px;padding:1px 7px;margin-left:6px;cursor:pointer;white-space:nowrap;flex:none}.pchip.a{color:var(--b);border-color:var(--b)}
+.pays{flex:none;width:26px;margin-right:4px;min-height:34px;padding:0;border:0;background:none;font-size:17px;line-height:34px;text-align:center;cursor:pointer}.pays.nil{color:var(--soft);opacity:.45;font-size:15px}.pays:hover{opacity:1}.phs .al:has(.pays) .dt{margin-left:56px}
