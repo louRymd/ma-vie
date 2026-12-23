@@ -218,6 +218,7 @@ function deposer(g,k,L,id){
   else if(g.startsWith('act:'))champ(1,{ph:isNaN(+k)?k:+k});
   else if(g.startsWith('carte:'))champ(1,{col:k});
   else if(g==='poste'){const [f,c]=k.split('|');champ(1,{freq:f==='an'?'an':'',...(c!=='autre'?{cat:c}:{})})}
+  else if(g==='prio'){const s=items.get(k);if(s&&L.length===s.prio.length){s.prio=L.map(i=>s.prio[+i]);save(k)}} // 23/12 : l'ordre de la to-do = les priorités de Lou
   else champ(0);
   bas=false;frais();
 }
@@ -550,7 +551,7 @@ function aFaire(){
   return (G.map(([n,l])=>`<h3 class="gt ${n==='En retard'?'ko':''}">${n} <small>${l.length}</small></h3>${n==='Maintenant'?zone('ordre','jour',l.map(a=>ligne(a,1,1)).join('')):l.map(a=>ligne(a)).join('')}`).join('')||'<p class="nul">Rien à faire pour le moment</p>')+(F.length?`<details><summary>Fait (${F.length})</summary>${F.map(a=>ligne(a)).join('')}</details>`:'');
 }
 // 23/12 : to-do list permanente de Lou (doc s-liste) : jamais remise à vide. Sans ce doc, l'appli garde une liste par semaine.
-const prios=l=>{const fixe=items.has('s-liste'),id=fixe?'s-liste':'s-'+l,P=lire(id,'prio')||[];return `<div class="lst">${P.map((p,i)=>`<div class="al ${p.d?'done':''}">${chk(id,`prio.${i}.d`,'Priorité faite')}<div class="at">${txt(id,`prio.${i}.t`,fixe?'À noter':`Priorité ${i+1}`)}</div><button class="ib" data-act="priodel" data-id="${esc(id)}" data-i="${i}" aria-label="Retirer la priorité ${i+1}">×</button></div>`).join('')}</div><button class="lk" data-act="prioadd" data-id="${esc(id)}">+ ${fixe?'Ajouter':'Priorité'}</button>`};
+const prios=l=>{const fixe=items.has('s-liste'),id=fixe?'s-liste':'s-'+l,P=lire(id,'prio')||[];return `<div class="lst${fixe?' rang':''}" data-sg="prio" data-sk="${esc(id)}">${P.map((p,i)=>`<div class="al ${p.d?'done':''}" data-sid="${i}">${hd(p.t||'la ligne')}${chk(id,`prio.${i}.d`,'Priorité faite')}<div class="at">${txt(id,`prio.${i}.t`,fixe?'À noter':`Priorité ${i+1}`)}</div><button class="ib" data-act="priodel" data-id="${esc(id)}" data-i="${i}" aria-label="Retirer la priorité ${i+1}">×</button></div>`).join('')}</div><button class="lk" data-act="prioadd" data-id="${esc(id)}">+ ${fixe?'Ajouter':'Priorité'}</button>`};
 function accueil(){
   const t=today(),G=goals(),O=ouvertes(),r=taux(lundi()),dj=jour(t),P=projets().filter(p=>!VOY.includes(p.id)&&!['0','3'].includes(dans('projets',p.stat))),D=items.get('j-dubai'),f=G.filter(g=>g.done).length,S=G.filter(g=>g.star&&!g.done);
   return blocs('accueil',[{id:'hero',n:'Bandeau',w:12,h:`<section class="hero bas2">${cov('accueil')}<div><h1>${dj[0].toUpperCase()+dj.slice(1)}</h1>${mantra()?`<p class="mant">${esc(mantra())}</p>`:''}</div></section>`},

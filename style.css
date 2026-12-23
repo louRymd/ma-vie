@@ -188,3 +188,7 @@ body.vbfull{display:block}body.vbfull aside{display:none}.vbplein{padding:10px 0
 @media(min-width:761px){.egal>.bl{grid-column:span var(--w)}}@media(max-width:760px){.egal>.bl{grid-column:span 12}.egal .tuile{min-height:180px}}
 /* to-do en bandeau : les lignes se rangent en colonnes selon la largeur */
 .egal .lst{columns:270px;column-gap:34px}.egal .lst .al{break-inside:avoid}
+
+/* 23/12 : to-do list de Lou classée par priorité : on glisse, le numéro suit */
+.rang{counter-reset:rang}.rang .al{counter-increment:rang}.rang .at{position:relative;padding-left:24px}.rang .at::before{content:counter(rang);position:absolute;left:0;top:8px;width:18px;text-align:right;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.rang .hd{opacity:.6}.rang .al:hover>.hd{opacity:1}
