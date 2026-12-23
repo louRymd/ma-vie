@@ -186,3 +186,5 @@ body.vbfull{display:block}body.vbfull aside{display:none}.vbplein{padding:10px 0
 /* blocs identiques : même hauteur sur chaque rangée, côte à côte tant que l'écran le permet */
 .grille.egal{grid-auto-rows:auto;gap:14px;align-items:stretch}.egal>.bl{grid-row:auto!important;display:flex}.egal>.bl>.bi{flex:1;min-width:0;display:flex;flex-direction:column}.egal>.bl>.bi>:last-child{flex:1 0 auto;margin:0;width:100%}.egal .tuile{min-height:210px}.egal .pan>.t2{margin-top:-8px}.egal .qa.vite{flex-wrap:wrap}.egal .qa.vite .in:not(.dt){flex:1 1 190px;min-width:0}
 @media(min-width:761px){.egal>.bl{grid-column:span var(--w)}}@media(max-width:760px){.egal>.bl{grid-column:span 12}.egal .tuile{min-height:180px}}
+/* to-do en bandeau : les lignes se rangent en colonnes selon la largeur */
+.egal .lst{columns:270px;column-gap:34px}.egal .lst .al{break-inside:avoid}
