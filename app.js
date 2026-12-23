@@ -352,7 +352,7 @@ const synchroLies=()=>list('poste').forEach(b=>{if(!b.lie)return;const v=items.g
 const postes=()=>{synchroLies();return list('poste').filter(b=>!estCm(b.id)).sort((a,b)=>rang(a,b)||a.at-b.at)};
 const envies=()=>list('envie').sort((a,b)=>!!a.done-!!b.done||rang(a,b)||a.at-b.at);
 const somme=(L,k)=>L.reduce((s,x)=>s+(+x[k]||0),0);
-const epargne=()=>({total:+ep().val||0,cible:+ep().cible||0});
+const epargne=()=>({total:+ep().val||0,cible:+ep().cible||0,coussin:+ep().coussin||0});
 let regle=false; // petite roue : modifier l'objectif
 let AV=null; // recettes à encaisser, lues dans la Trésorerie de l'outil Floor
 const lireAv=async()=>{
@@ -368,9 +368,16 @@ function listeEnvies(){
 ${E.length?zone('ordre','envie',E.map(e=>{const p=e.done?100:pct(e.mis,e.prix);return `<article class="env ${e.done?'done':''}" data-sid="${esc(e.id)}">${hd(e.title)}${chk(e.id,'done','Acheté')}<div class="at">${txt(e.id,'title','Envie','t2')}</div><label>Prix (€)${num(e.id,'prix','Prix')}</label><label>J'y mets (€)${num(e.id,'mis',"J'y mets")}</label><div class="lav"><span>${e.done?'Acheté':+e.prix?(+e.mis||0)>=e.prix?'Financé':`Il manque ${eur(e.prix-(+e.mis||0))}`:'Prix à fixer'}</span><b>${p} %</b>${bar(p)}</div>${x('vdel',e.id)}</article>`}).join(''),'div','envs'):''}
 <form class="qa" data-form="envie"><input class="in" id="qv" placeholder="Nouvelle envie : sac, voyage, canapé…" aria-label="Nouvelle envie" autocomplete="off"><input type="number" step="any" min="0" class="in num" id="qv-p" placeholder="Prix" aria-label="Prix" style="width:120px"><button class="btn">Ajouter</button></form></section>`;
 }
+/* 23/12 : l'épargne remplit d'abord le coussin de sécurité (toujours bloqué), puis Dubaï = objectif global − coussin (Lou) */
+function parts(){
+  const e=epargne();if(!e.coussin)return '';
+  const c=Math.min(e.total,e.coussin),v=Math.max(0,e.cible-e.coussin),r=Math.max(0,e.total-e.coussin);
+  const t=(nom,a,b,s)=>`<button class="epcase" data-act="regle" title="Modifier"><span>${nom}</span><b>${eur(a)}</b><small>${b?`sur ${eur(b)}`:''}${s}</small>${b?bar(pct(a,b)):''}</button>`;
+  return `<div class="epcases">${t('Coussin de sécurité',c,e.coussin,c>=e.coussin?' · bloqué':` · manque ${eur(e.coussin-c)}`)}${t(items.has('j-dubai')?'Objectif Dubaï':'Le reste',r,v,'')}</div>`;
+}
 function finances(){
   const f=items.get('fin')||{},reste=(+f.rev||0)-(+f.charges||0);
-  return tete('Épargne')+blocs('epargne',[{id:'ep',n:'Mon épargne',w:12,h:`<section class="pan creme ro"><div class="ph" style="margin:0;min-height:0"><h2>${ti('b:ep','Mon épargne')}</h2><span class="rg">${regle?`<label>Objectif 2027 (€)${num(EP,'cible','Objectif 2027')}</label>`:''}<button class="ib" data-act="regle" aria-expanded="${regle}" aria-label="Modifier mon objectif" title="Modifier mon objectif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg></button></span></div>${gros()}${poche()?`<p>À venir : <b>${eur(poche())}</b>${AV?.maj&&AV.maj!==today()?` <small>au ${court(AV.maj)}</small>`:''}</p>`:''}<form class="vers" data-form="verser" data-id="${EP}"><input type="number" step="any" class="in num" id="v-${EP}" placeholder="Montant" aria-label="Montant"><button class="btn">Ajouter</button><button class="btn lt" name="moins" value="1">Retirer</button></form></section>`},{id:'envies',n:"Liste d'envies",w:12,h:listeEnvies()},{id:'mois',n:'Mois type',w:12,h:`<section class="pan"><h2>${ti('b:mois','Mon mois type')}</h2><div class="mois"><label>Je gagne (€)${num('fin','rev','Je gagne')}</label><label>Charges fixes (€)${num('fin','charges','Charges fixes')}</label><div><span>Il me reste</span><b class="${reste<0?'ko':''}">${+f.rev?eur(reste):'–'}</b></div></div></section>`}]);
+  return tete('Épargne')+blocs('epargne',[{id:'ep',n:'Mon épargne',w:12,h:`<section class="pan creme ro"><div class="ph" style="margin:0;min-height:0"><h2>${ti('b:ep','Mon épargne')}</h2><span class="rg">${regle?`<label>Objectif global (€)${num(EP,'cible','Objectif global')}</label><label>Coussin (€)${num(EP,'coussin','Coussin de sécurité')}</label>`:''}<button class="ib" data-act="regle" aria-expanded="${regle}" aria-label="Modifier mon objectif" title="Modifier mon objectif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg></button></span></div><div class="epd"><div>${gros()}${poche()?`<p>À venir : <b>${eur(poche())}</b>${AV?.maj&&AV.maj!==today()?` <small>au ${court(AV.maj)}</small>`:''}</p>`:''}</div>${parts()}</div><form class="vers" data-form="verser" data-id="${EP}"><input type="number" step="any" class="in num" id="v-${EP}" placeholder="Montant" aria-label="Montant"><button class="btn">Ajouter</button><button class="btn lt" name="moins" value="1">Retirer</button></form></section>`},{id:'envies',n:"Liste d'envies",w:12,h:listeEnvies()},{id:'mois',n:'Mois type',w:12,h:`<section class="pan"><h2>${ti('b:mois','Mon mois type')}</h2><div class="mois"><label>Je gagne (€)${num('fin','rev','Je gagne')}</label><label>Charges fixes (€)${num('fin','charges','Charges fixes')}</label><div><span>Il me reste</span><b class="${reste<0?'ko':''}">${+f.rev?eur(reste):'–'}</b></div></div></section>`}]);
 }
 
 /* ---------- Routines ---------- */
@@ -876,7 +883,7 @@ view.addEventListener('change',e=>{
   if(!d.d)return;
   if(t.type==='checkbox'){poser(d.d,d.p,t.checked);const e=items.get(d.d);if(e.kind==='envie'&&e.done&&+e.prix)toast(`Acheté. Retire ${eur(e.prix)} de ton épargne si tu l'as payé avec.`)}else if(t.type==='date')poser(d.d,d.p,t.value,300);else if(t.tagName==='SELECT')poser(d.d,d.p,isNaN(+t.value)?t.value:+t.value);
   if(t.type==='date')return; // la date se rafraîchit en quittant le champ, pour ne pas couper la frappe
-  if(d.d===EP&&d.p==='cible')regle=false;
+  if(d.d===EP&&(d.p==='cible'||d.p==='coussin'))regle=false;
   setTimeout(frais,0);
 });
 view.addEventListener('toggle',e=>{if(e.target.matches?.('[data-gd]')&&!edit)localStorage.setItem('gaspOuvert',e.target.open?'1':'0')},true);
