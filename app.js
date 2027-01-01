@@ -699,7 +699,7 @@ function achB(){
 }
 const envA=e=>e.map(([n,t,c,b])=>`${esc(n)} : ${eur(t)} sur les ${eur(c)} déjà prévus dans « ${esc(b)} »${t>c?`, ${eur(t-c)} en plus`:''}`).join('<br>');
 const lienMod=new Set();let catDer='moi';
-const ligneA=a=>{const u=urlA(a.lien),m=!u||lienMod.has(a.id);return `<div class="al ach ${a.done?'done':''}" data-sid="${esc(a.id)}">${hd(a.title)}${chk(a.id,'done','Acheté')}<div class="at">${txt(a.id,'title','Article')}${m?`<input class="in achl" type="text" inputmode="url" ${att(a.id,'lien')} placeholder="Colle le lien ici" aria-label="Lien de l'article" autocomplete="off" value="${esc(a.lien||'')}">`:`<button class="achs" data-act="alien" data-id="${esc(a.id)}" title="Changer le lien">${esc(siteA(u))}</button>`}</div><label class="achq">×<input type="number" min="1" step="1" class="in num" ${att(a.id,'qte')} aria-label="Quantité" value="${a.qte??1}"></label><label class="achp">${num(a.id,'prix','Prix en euros')}€</label>${a.done?'<span class="achb ok">Acheté</span>':u?`<a class="btn achb" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Acheter</a>`:'<span class="achb"></span>'}${x('achdel',a.id)}</div>`};
+const ligneA=a=>{const u=urlA(a.lien),m=lienMod.has(a.id)||(!u&&!!String(a.lien||'').trim());return `<div class="al ach ${a.done?'done':''}" data-sid="${esc(a.id)}">${hd(a.title)}${chk(a.id,'done','Acheté')}<div class="at">${txt(a.id,'title','Article')}<button class="achs" data-act="alien" data-id="${esc(a.id)}" title="${u?'Changer le lien':'Ajouter le lien'}" aria-label="${u?'Changer le lien':'Ajouter le lien'}">✎</button>${m?`<input class="in achl" type="text" inputmode="url" ${att(a.id,'lien')} placeholder="Lien" aria-label="Lien de l'article" autocomplete="off" value="${esc(a.lien||'')}">`:''}</div><label class="achq">×<input type="number" min="1" step="1" class="in num" ${att(a.id,'qte')} aria-label="Quantité" value="${a.qte??1}"></label><label class="achp">${num(a.id,'prix','Prix en euros')}€</label>${a.done?'<span class="achb ok">Acheté</span>':u?`<a class="btn achb" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Acheter</a>`:'<span class="achb"></span>'}${x('achdel',a.id)}</div>`};
 function achatsVue(){
   const A=achats(),tot=totA(A),ok=totA(A.filter(a=>a.done)),sans=A.filter(a=>!a.done&&!+a.prix).length,C=ACATS(),bud=achB();
   return tete('Mes achats','<a class="lk" href="#dubai">‹ Dubaï</a>')+blocs('achats',[{id:'total',n:'Total',w:12,h:`<section class="pan"><div class="mois"><div><span>Reste à payer</span><b>${eur(tot-ok)}</b></div><div><span>Déjà acheté</span><b>${eur(ok)}</b></div><div><span>En tout</span><b>${eur(tot)}</b></div></div>${sans?`<p class="nul">${sans} article${sans>1?'s':''} sans prix, pas encore compté${sans>1?'s':''}.</p>`:''}${tot?`<p class="nul">Ajouté à mon budget Dubaï : ${eur(bud.plus)}${bud.env.length?`<br>${envA(bud.env)}`:''}</p>`:''}
@@ -929,7 +929,7 @@ view.addEventListener('keydown',e=>{
   const t=e.target,d=t.dataset;if(e.key==='Escape'&&adding){adding=null;return frais()}
   if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;
   if('ki' in d){e.preventDefault();t.closest('.bd').querySelector('[data-kadd]').click()}
-  else if(d.k==='title'||t.classList.contains('tx')){e.preventDefault();t.blur()}
+  else if(d.k==='title'||t.classList.contains('tx')||t.classList.contains('achl')){e.preventDefault();t.blur()}
 });
 
 /* ---------- Nouvelle page ---------- */
