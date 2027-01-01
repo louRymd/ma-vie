@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120d0a"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Ma carte de Dubaï</title>
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css?v=60">
+<style>
+body{display:block}main{max-width:1500px;margin:auto;padding:22px max(2.4vw,16px) 40px}main h1{font:500 40px/1.1 var(--serif);letter-spacing:0}main>p{margin:6px 0 0;color:var(--soft)}
+.lu{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.lu i{font-style:normal;color:var(--b);flex:none;width:16px}.lu.non{color:var(--soft)}.mot{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.avis{font:500 26px/1.1 var(--serif);margin:0}.cl2 .lu{flex:1;border:0}.etat{font-weight:600;margin:0}
+</style></head><body>
+<main><h1>Ma carte de Dubaï</h1><p id="etat" role="status">Chargement…</p><div id="carte0"></div></main>
+<div id="toast" role="status" hidden><span></span></div>
+<script>
+/* Carte en lecture seule, ouverte par un lien secret (le secret est après le # : il n'est jamais envoyé au site).
+   Rien n'est enregistré ici : la base ne renvoie que la carte, et seulement si le lien est encore actif. */
+const items=new Map(),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'',save=()=>{},put=()=>{};
+const pct=(a,b)=>b>0?Math.max(0,Math.min(100,Math.round((+a||0)/b*100))):0,bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const prive=()=>items.get('prive')||{},animalNom=()=>prive().animal?.nom||'mon animal';
+let toastT;function toast(m){const t=document.getElementById('toast');t.firstElementChild.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)}
+</script>
+<script src="carte.js?v=60"></script>
+<script>
+const panneauA=panneau;
+/* Même panneau que dans l'appli, mais tout ce qui se modifie devient du texte */
+panneau=function(){
+  panneauA();const z=cRac.querySelector('.cpan'),D=cSel?.[0]==='q'?qd(cSel[1]):{};
+  for(const e of z.querySelectorAll('.cf,[data-csup],[data-cex]'))e.remove();
+  for(const a of z.querySelectorAll('.al')){const k=a.querySelector('.ck'),t=a.querySelector('.cc span,.cpl'),l=document.createElement('div');l.className='lu'+(k&&!k.checked?' non':'');
+    l.innerHTML=`<i aria-hidden="true">${k?k.checked?'✓':'·':'+'}</i><span>${esc(t.textContent.replace(/^\+ /,''))}</span>`;if(k)l.setAttribute('aria-label',t.textContent+(k.checked?', oui':', pas coché'));a.replaceWith(l)}
+  for(const b of z.querySelectorAll('.cvu')){const p=document.createElement('p');p.className='etat';p.textContent=b.textContent.split(' :')[0];b.replaceWith(p)}
+  const v=z.querySelector('.cfil.trois');if(v){const p=document.createElement('p');p.className='avis';p.textContent=VIVRE.find(x=>x[0]===D.vivre)?.[1]||'Pas encore décidé';v.replaceWith(p)}
+  const n=z.querySelector('textarea');if(n){if(D.note?.trim()){const p=document.createElement('p');p.className='mot';p.textContent=D.note;n.replaceWith(p)}else n.closest('.cbl').remove()}
+  for(const p of z.querySelectorAll('.nul'))if(/^(Noté|Réponds)/.test(p.textContent))p.remove();else if(/^(Ouvre|Tu as vu)/.test(p.textContent))p.textContent='Rien ici pour le moment.';
+  for(const c of z.querySelectorAll('.cbl'))if(c.children.length===1)c.remove();
+};
+const etat=document.getElementById('etat'),JETON=location.hash.slice(1);let dernier='';
+async function charger(){
+  try{
+    const r=await fetch('https://nkbncnrrsllrvdhjpuvp.supabase.co/rest/v1/rpc/carte_partagee',{method:'POST',cache:'no-store',headers:{apikey:'sb_publishable_O-RdOxrgo022QMBYCU2jAQ_dgX1ZvSR','Content-Type':'application/json'},body:JSON.stringify({jeton:JETON})});
+    if(!r.ok)throw 0;const t=await r.text();if(t===dernier)return;const d=JSON.parse(t);dernier=t;
+    if(!d){items.clear();cRac?.remove();cRac=null;etat.textContent='Ce lien ne marche plus. Demande un nouveau lien à la personne qui te l\'a envoyé.';return}
+    items.clear();items.set('prive',{animal:{nom:d.animal},exq:d.exq||{},exh:d.exh||{},visq:d.visq||{}});for(const [k,v] of Object.entries(d.docs))items.set(k,v);
+    etat.textContent='Touche un quartier pour voir ce que j\'en pense. Tu peux regarder, pas modifier.';
+    if(cRac)redC();else{monterCarte();cRac.querySelector('[data-cz=gps]').remove()}
+  }catch{if(!cRac)etat.textContent='La carte ne s\'est pas chargée. Vérifie ta connexion et recharge la page.'}
+}
+charger();document.addEventListener('visibilitychange',()=>{if(!document.hidden)charger()});setInterval(()=>{if(!document.hidden)charger()},60000);
+addEventListener('hashchange',()=>location.reload());
+</script></body></html>
