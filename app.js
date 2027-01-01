@@ -492,8 +492,8 @@ const PH=[['Étudier','Les règles, les coûts, la faisabilité'],['Tester','Un 
 /* Contacts Dubaï (kind contact) : cabinets, assurances… rangés par décision, le détail s'ouvre au clic */
 const CTS=[['oui','Retenu'],['doute','En hésitation'],['non','Non retenu']],ctOuverts=new Set();
 const ctStat=k=>CTS.some(c=>c[0]===k.stat)?k.stat:'doute';
-const contact=k=>{const f=(n,p,ph)=>`<div class="ctf"><span>${n}</span>${txt(k.id,p,ph)}</div>`;return `<details class="ctc" data-ctc="${esc(k.id)}" ${ctOuverts.has(k.id)?'open':''}><summary><b>${esc(k.title||'Sans nom')}</b><span>${esc(k.quoi||'')}</span></summary><div class="ctd">${f('Nom','title','Entreprise')}${f('Pour quoi','quoi','Visa, assurance, comptable…')}${f('Interlocuteurs','qui','Qui tu as eu')}${f('Coordonnées','tel','Téléphone, mail')}${f('Prix','prix','Tarifs annoncés')}${f('Prochaine étape','suite','Rendez-vous, devis attendu…')}${f('Pourquoi','pourquoi','Ce qui te plaît ou te freine')}${f('Notes','note','Questions posées, infos utiles')}<div class="ctf"><span>Décision</span><select class="in" ${att(k.id,'stat')} aria-label="Décision">${CTS.map(([v,n])=>`<option value="${v}" ${ctStat(k)===v?'selected':''}>${n}</option>`).join('')}</select></div><button class="lk" data-act="ctdel" data-id="${esc(k.id)}">Supprimer</button></div></details>`};
-const contacts=()=>{const L=list('contact').sort((a,b)=>(a.at||0)-(b.at||0));return `<div class="cts">${CTS.map(([v,n])=>{const G=L.filter(k=>ctStat(k)===v);return G.length?`<h3 class="ctg ${v}">${n} <small>${G.length}</small></h3>${G.map(contact).join('')}`:''}).join('')}<button class="lk" data-act="ctadd">+ Contact</button></div>`};
+const contact=k=>{const f=(n,p,ph)=>`<div class="ctf"><span>${n}</span>${txt(k.id,p,ph)}</div>`;return `<details class="ctc" data-ctc="${esc(k.id)}" ${ctOuverts.has(k.id)?'open':''}><summary><b>${esc(k.title||'Sans nom')}</b><span>${esc(k.quoi||'')}</span><button class="ib" data-act="ctmod" data-id="${esc(k.id)}" aria-label="Modifier" title="Modifier">✎</button>${x('ctdel',k.id)}</summary><div class="ctd">${f('Nom','title','Entreprise')}${f('Pour quoi','quoi','Visa, assurance, comptable…')}${f('Interlocuteurs','qui','Qui tu as eu')}${f('Coordonnées','tel','Téléphone, mail')}${f('Prix','prix','Tarifs annoncés')}${f('Prochaine étape','suite','Rendez-vous, devis attendu…')}${f('Pourquoi','pourquoi','Ce qui te plaît ou te freine')}${f('Notes','note','Questions posées, infos utiles')}<div class="ctf"><span>Décision</span><select class="in" ${att(k.id,'stat')} aria-label="Décision">${CTS.map(([v,n])=>`<option value="${v}" ${ctStat(k)===v?'selected':''}>${n}</option>`).join('')}</select></div></div></details>`};
+const contacts=()=>{const L=list('contact').sort((a,b)=>(a.at||0)-(b.at||0));return `<div class="cts">${CTS.map(([v,n])=>{const G=L.filter(k=>ctStat(k)===v);return G.length?`<h3 class="ctg ${v}">${ti('ct:'+v,n)} <small>${G.length}</small></h3>${G.map(contact).join('')}`:''}).join('')}<button class="lk" data-act="ctadd">+ Contact</button></div>`};
 function dubai(){
   if(ESP&&items.has('cm-dubai')&&items.has('j-dubai'))return dubaiAdeux();
   return dubaiMoi();
@@ -844,6 +844,7 @@ else if(act==='bnote')return noteB(id);
     else if(act==='vplein'){visPlein=!visPlein;document.body.classList.toggle('vbfull',visPlein);show();return scrollTo(0,0)}
         else if(act==='bpaie'){const o=items.get(id);if(o){const n={...o};if(o.paie==='an')delete n.paie;else n.paie='an';put(id,n);return frais()}}
         else if(act==='bfreq'){const o=items.get(id);if(o){put(id,{...o,freq:b.dataset.f||''});return frais()}}
+    else if(act==='ctmod'){ctOuverts.add(id);return frais(id+'_title')}
     else if(act==='ctadd'){const n='ct-'+uid();put(n,{kind:'contact',title:'',stat:'doute',at:Date.now()});ctOuverts.add(n);return frais(n+'_title')}
     else if(act==='cadd'){const n='o-'+uid();put(n,{kind:'cond',title:'',done:false,at:Date.now()});return frais(n+'_title')}
     else if(act==='dnew')put('j-dubai',{kind:'projet',title:'Dubaï',stat:0,due:'',at:1});
@@ -892,7 +893,8 @@ view.addEventListener('change',e=>{
 });
 view.addEventListener('toggle',e=>{if(e.target.matches?.('[data-gd]')&&!edit)localStorage.setItem('animalOuvert',e.target.open?'1':'0')},true);
 view.addEventListener('toggle',e=>{const k=e.target.dataset?.rp;if(k&&!edit)localStorage.setItem(k,e.target.open?'0':'1')},true);
-view.addEventListener('toggle',e=>{const k=e.target.dataset?.ctc;if(k)e.target.open?ctOuverts.add(k):ctOuverts.delete(k)},true);
+view.addEventListener('toggle',e=>{const k=e.target.dataset?.ctc;if(k)e.target.open?ctOuverts.add(k):ctOuverts.delete(k);if(k&&e.target.open)hauteur()},true);
+view.addEventListener('input',e=>{const c=e.target.closest('.ctc'),p=e.target.dataset.p;if(c&&(p==='title'||p==='quoi'))c.querySelector(p==='title'?'summary b':'summary span').textContent=e.target.value||(p==='title'?'Sans nom':'')});
 view.addEventListener('focusout',e=>{if(e.target.type==='date'&&e.target.dataset.d)setTimeout(frais,0)});
 view.addEventListener('keydown',e=>{
   const t=e.target,d=t.dataset;if(e.key==='Escape'&&adding){adding=null;return frais()}
