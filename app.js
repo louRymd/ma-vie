@@ -221,6 +221,7 @@ function deposer(g,k,L,id){
   else if(g.startsWith('carte:'))champ(1,{col:k});
   else if(g==='poste'){const [f,c]=k.split('|');champ(1,{freq:f==='an'?'an':'',...(c!=='autre'?{cat:c}:{})})}
   else if(g==='prio'){const s=items.get(k);if(s&&L.length===s.prio.length){s.prio=L.map(i=>s.prio[+i]);save(k)}}
+  else if(g==='achat')champ(1,{cat:k});
   else champ(0);
   bas=false;frais();
 }
@@ -682,15 +683,32 @@ $('#dlg').addEventListener('click',e=>{
 view.addEventListener('click',e=>{const f=e.target.closest('[data-act2="vedit"]');if(f&&!edit)visModifier(f.dataset.id)});
 view.addEventListener('keydown',e=>{const f=e.target.closest?.('[data-act2="vedit"]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();visModifier(f.dataset.id)}});
 
+/* ---------- Mes achats ---------- */
+/* Un article = doc « achat » : title, lien, prix, qte, cat, done. Chaque ligne garde le lien direct de la boutique. */
+const SAC=(t=18)=>`<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 8.5h13.6l1.1 10.2a2 2 0 0 1-2 2.3H6.1a2 2 0 0 1-2-2.3z"/><path d="M8.6 11V7.2a3.4 3.4 0 0 1 6.8 0V11"/></svg>`;
+const ACATS=()=>[['moi','👜','Pour moi'],['animal','🐾',prive().animal?'Pour '+animalNom():'Pour mon animal'],['maison','🏠',"Pour l'appartement"],['autre','🛍️','Le reste']];
+const achats=()=>list('achat').sort((a,b)=>rang(a,b)||a.at-b.at),catA=a=>ACATS().some(c=>c[0]===a.cat)?a.cat:'autre';
+const coutA=a=>(+a.prix||0)*(a.qte==null||a.qte===''?1:+a.qte||0),totA=L=>L.reduce((s,a)=>s+coutA(a),0);
+const urlA=v=>{v=String(v||'').trim();if(!v)return '';try{const u=new URL(/^[a-z][a-z\d+.-]*:/i.test(v)?v:'https://'+v);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:''}catch{return ''}};
+const siteA=u=>new URL(u).hostname.replace(/^www\./,'');
+const lienMod=new Set();let catDer='moi';
+const ligneA=a=>{const u=urlA(a.lien),m=!u||lienMod.has(a.id);return `<div class="al ach ${a.done?'done':''}" data-sid="${esc(a.id)}">${hd(a.title)}${chk(a.id,'done','Acheté')}<div class="at">${txt(a.id,'title','Article')}${m?`<input class="in achl" type="text" inputmode="url" ${att(a.id,'lien')} placeholder="Colle le lien ici" aria-label="Lien de l'article" autocomplete="off" value="${esc(a.lien||'')}">`:`<button class="achs" data-act="alien" data-id="${esc(a.id)}" title="Changer le lien">${esc(siteA(u))}</button>`}</div><label class="achq">×<input type="number" min="1" step="1" class="in num" ${att(a.id,'qte')} aria-label="Quantité" value="${a.qte??1}"></label><label class="achp">${num(a.id,'prix','Prix en euros')}€</label>${a.done?'<span class="achb ok">Acheté</span>':u?`<a class="btn achb" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Acheter</a>`:'<span class="achb"></span>'}${x('achdel',a.id)}</div>`};
+function achatsVue(){
+  const A=achats(),tot=totA(A),ok=totA(A.filter(a=>a.done)),sans=A.filter(a=>!a.done&&!+a.prix).length,C=ACATS();
+  return tete('Mes achats','<a class="lk" href="#dubai">‹ Dubaï</a>')+blocs('achats',[{id:'total',n:'Total',w:12,h:`<section class="pan"><div class="mois"><div><span>Reste à payer</span><b>${eur(tot-ok)}</b></div><div><span>Déjà acheté</span><b>${eur(ok)}</b></div><div><span>En tout</span><b>${eur(tot)}</b></div></div>${sans?`<p class="nul">${sans} article${sans>1?'s':''} sans prix, pas encore compté${sans>1?'s':''}.</p>`:''}
+<form class="qa" data-form="achat"><input class="in" id="qac" placeholder="Article, par exemple canapé" aria-label="Article" autocomplete="off"><input class="in" id="qac-l" type="text" inputmode="url" placeholder="Lien" aria-label="Lien" autocomplete="off"><input type="number" step="any" min="0" class="in num" id="qac-p" placeholder="Prix (€)" aria-label="Prix en euros"><select class="in" id="qac-c" aria-label="Pour qui ou pour quoi">${C.map(([k,,n])=>`<option value="${k}" ${k===catDer?'selected':''}>${esc(nomT('ach:'+k,n))}</option>`).join('')}</select><button class="btn">Ajouter</button></form></section>`},
+  ...C.map(([k,em,n])=>{const L=A.filter(a=>catA(a)===k);return {id:'a-'+k,n,w:6,h:`<section class="pan"><div class="acht"><h2><span aria-hidden="true">${em}</span> ${ti('ach:'+k,n)}</h2><b>${eur(totA(L))}</b></div>${zone('achat',k,L.map(ligneA).join(''))}<button class="lk" data-act="achadd" data-id="${k}">+ Article</button></section>`}})]);
+}
+
 /* ---------- Navigation ---------- */
-const VUES={accueil:['Accueil',accueil],objectifs:['Objectifs 2027',objectifs],dubai:['Dubaï',dubai],projets:['Projets',projetsVue],epargne:['Épargne',finances],routines:['Routines',habitudes],vision:['Vision board 2027',vision],papiers:['Mes papiers',papiers],actions:['Actions',actionsVue]};
+const VUES={accueil:['Accueil',accueil],objectifs:['Objectifs 2027',objectifs],dubai:['Dubaï',dubai],achats:['Mes achats',achatsVue],projets:['Projets',projetsVue],epargne:['Épargne',finances],routines:['Routines',habitudes],vision:['Vision board 2027',vision],papiers:['Mes papiers',papiers],actions:['Actions',actionsVue]};
 const pages=()=>list('page').sort((a,b)=>a.at-b.at);
 const titreP=id=>VUES[id]?nomT('page:'+id,VUES[id][0]):items.get(id)?.title||'Sans titre';
 function nav(){
   const n=ouvertes().filter(a=>!a.goal&&!a.proj&&a.due&&a.due<today()).length,N=mise().nav||[],off=mise().navoff||[],pos=i=>{const k=N.indexOf(i);return k<0?999:k};
-  const T=[...Object.keys(VUES).filter(k=>k!=='actions'&&(k!=='dubai'||items.has('j-dubai'))),...pages().map(p=>p.id)].map((i,k)=>[i,k]).sort((a,b)=>pos(a[0])-pos(b[0])||a[1]-b[1]).map(a=>a[0]),V=T.filter(i=>!off.includes(i));
+  const T=[...Object.keys(VUES).filter(k=>k!=='actions'&&k!=='achats'&&(k!=='dubai'||items.has('j-dubai'))),...pages().map(p=>p.id)].map((i,k)=>[i,k]).sort((a,b)=>pos(a[0])-pos(b[0])||a[1]-b[1]).map(a=>a[0]),V=T.filter(i=>!off.includes(i));
   $('#nav').dataset.sg='nav';$('#nav').dataset.sk='nav';
-  $('#nav').innerHTML=edit?V.map(i=>`<div class="ne" data-sid="${esc(i)}">${hd(titreP(i))}<input class="ti" id="${esc('nv_'+i)}" ${VUES[i]?`data-tt="page:${i}"`:`data-np="${esc(i)}"`} aria-label="Nom dans le menu" value="${esc(titreP(i))}">${i==='accueil'?'':`<button class="ib" data-ed="cacherp" data-id="${esc(i)}" aria-label="Retirer ${esc(titreP(i))} du menu" title="Retirer du menu">×</button>`}</div>`).join('')+(off.length?`<div class="mq">${off.filter(i=>T.includes(i)).map(i=>`<button data-ed="montrerp" data-id="${esc(i)}">${esc(titreP(i))} +</button>`).join('')}</div>`:''):V.map(i=>`<a href="#${esc(i)}" ${route===i?'aria-current="page"':''}>${esc(titreP(i))}${i==='accueil'&&n?`<i>${n}</i>`:''}</a>`).join('');
+  $('#nav').innerHTML=edit?V.map(i=>`<div class="ne" data-sid="${esc(i)}">${hd(titreP(i))}<input class="ti" id="${esc('nv_'+i)}" ${VUES[i]?`data-tt="page:${i}"`:`data-np="${esc(i)}"`} aria-label="Nom dans le menu" value="${esc(titreP(i))}">${i==='accueil'?'':`<button class="ib" data-ed="cacherp" data-id="${esc(i)}" aria-label="Retirer ${esc(titreP(i))} du menu" title="Retirer du menu">×</button>`}</div>`).join('')+(off.length?`<div class="mq">${off.filter(i=>T.includes(i)).map(i=>`<button data-ed="montrerp" data-id="${esc(i)}">${esc(titreP(i))} +</button>`).join('')}</div>`:''):V.map(i=>{const a=`<a href="#${esc(i)}" ${route===i?'aria-current="page"':''}>${esc(titreP(i))}${i==='accueil'&&n?`<i>${n}</i>`:''}</a>`;return i==='dubai'&&carteOk()?`<div class="nd ${['dubai','achats'].includes(route)?'ouv':''}">${a}<div class="ns"><div><a href="#achats" ${route==='achats'?'aria-current="page"':''}>${SAC()}<span>${esc(titreP('achats'))}</span></a></div></div></div>`:a}).join('');
 }
 function show(){
   appliquerTheme();stale=false;const p=items.get(route);if(!VUES[route]&&p?.kind!=='page')route='accueil';nav();
@@ -809,6 +827,7 @@ view.addEventListener('submit',e=>{
   if(f==='habit'&&v('qh')){put('h-'+uid(),{kind:'habit',title:v('qh'),but:Math.min(7,Math.max(1,+v('qb')||3)),days:{},at:Date.now()});return frais('qh')}
   if(f==='verser'){const s=Math.abs(+v('v-'+id)||0)*(e.submitter?.name==='moins'?-1:1),p=items.get(id)||defaut(id),av=+p.val||0;if(!s)return;items.set(id,p);p.val=Math.round((av+s)*100)/100;save(id);frais('v-'+id);return toast(`${s>0?'Ajouté':'Retiré'} : ${eur(Math.abs(s))}`,()=>{p.val=av;save(id);show()})}
   if(f==='envie'&&v('qv')){put('v-'+uid(),{kind:'envie',title:v('qv'),prix:+v('qv-p')||null,mis:null,done:false,at:Date.now()});return frais('qv')}
+  if(f==='achat'){let t=v('qac'),l=v('qac-l');if(!l&&/^(https?:\/\/|www\.)\S+$/i.test(t)){l=t;t=''}if(!t&&!l)return;const u=urlA(l);catDer=$('#qac-c').value;put('ac-'+uid(),{kind:'achat',title:t||(u?siteA(u):l),lien:l,prix:+v('qac-p')||null,qte:1,cat:catDer,done:false,at:Date.now()});return frais('qac')}
   if(f==='projet'&&v('qp')){put('j-'+uid(),{kind:'projet',title:v('qp'),stat:0,due:'',at:Date.now()});return frais('qp')}
   if(f==='cat'&&v('qg')){const n='c-'+uid(),t=v('qg');maj(o=>{o.obj=structuredClone(OBJ());o.obj.find(c=>c.id===id).cats.push({id:n,t})});adding=id+'/'+n;return frais('qg')}
   if(f==='goal'&&v('qg')){const [col,cat]=id.split('/');put('g'+uid(),{kind:'goal',col,cat,title:v('qg'),cible:0,val:0,unit:v('qg-u'),due:'',done:false,star:false,steps:[],at:Date.now()});return frais('qg')}
@@ -844,6 +863,8 @@ else if(act==='bnote')return noteB(id);
     else if(act==='vplein'){visPlein=!visPlein;document.body.classList.toggle('vbfull',visPlein);show();return scrollTo(0,0)}
         else if(act==='bpaie'){const o=items.get(id);if(o){const n={...o};if(o.paie==='an')delete n.paie;else n.paie='an';put(id,n);return frais()}}
         else if(act==='bfreq'){const o=items.get(id);if(o){put(id,{...o,freq:b.dataset.f||''});return frais()}}
+    else if(act==='achadd'){const n='ac-'+uid();catDer=id;put(n,{kind:'achat',title:'',lien:'',prix:null,qte:1,cat:id,done:false,at:Date.now()});return frais(n+'_title')}
+    else if(act==='alien'){lienMod.add(id);return frais(id+'_lien')}
     else if(act==='ctmod'){ctOuverts.add(id);return frais(id+'_title')}
     else if(act==='ctadd'){const n='ct-'+uid();put(n,{kind:'contact',title:'',stat:'doute',at:Date.now()});ctOuverts.add(n);return frais(n+'_title')}
     else if(act==='cadd'){const n='o-'+uid();put(n,{kind:'cond',title:'',done:false,at:Date.now()});return frais(n+'_title')}
@@ -856,7 +877,7 @@ else if(act==='bnote')return noteB(id);
     else if(act==='padd')return frais(act0('','',id)+'_title');
     else if(act==='sdel'){const s=g.steps.splice(+i,1)[0];save(id);frais();return toast('Action supprimée.',()=>{g.steps.splice(+i,0,s);save(id);show()})}
     else if(act==='pdel'){const L=list('action').filter(a=>a.proj===id).map(a=>[a.id,items.get(a.id)]),old=g;for(const [k] of [[id],...L]){items.delete(k);save(k)}show();return toast('Projet supprimé.',()=>{put(id,old);L.forEach(([k,v])=>put(k,v));show()})}
-    else return drop(id,{adel:'Action supprimée.',gdel:'Objectif supprimé.',hdel:'Routine supprimée.',cdel:'Catégorie supprimée.',vdel:'Envie supprimée.',bdel:'Poste supprimé.',kdl:'Condition supprimée.',fdel:'Photo supprimée.',kadel:'Ligne supprimée.',ctdel:'Contact supprimé.'}[act],show);
+    else return drop(id,{adel:'Action supprimée.',gdel:'Objectif supprimé.',hdel:'Routine supprimée.',cdel:'Catégorie supprimée.',vdel:'Envie supprimée.',bdel:'Poste supprimé.',kdl:'Condition supprimée.',fdel:'Photo supprimée.',kadel:'Ligne supprimée.',ctdel:'Contact supprimé.',achdel:'Article supprimé.'}[act],show);
     return frais();
   }
   const d=b.dataset;
@@ -895,6 +916,7 @@ view.addEventListener('toggle',e=>{if(e.target.matches?.('[data-gd]')&&!edit)loc
 view.addEventListener('toggle',e=>{const k=e.target.dataset?.rp;if(k&&!edit)localStorage.setItem(k,e.target.open?'0':'1')},true);
 view.addEventListener('toggle',e=>{const k=e.target.dataset?.ctc;if(k)e.target.open?ctOuverts.add(k):ctOuverts.delete(k);if(k&&e.target.open)hauteur()},true);
 view.addEventListener('input',e=>{const c=e.target.closest('.ctc'),p=e.target.dataset.p;if(c&&(p==='title'||p==='quoi'))c.querySelector(p==='title'?'summary b':'summary span').textContent=e.target.value||(p==='title'?'Sans nom':'')});
+view.addEventListener('focusout',e=>{const d=e.target.dataset;if(d.p==='lien'&&lienMod.delete(d.d))setTimeout(frais,0)});
 view.addEventListener('focusout',e=>{if(e.target.type==='date'&&e.target.dataset.d)setTimeout(frais,0)});
 view.addEventListener('keydown',e=>{
   const t=e.target,d=t.dataset;if(e.key==='Escape'&&adding){adding=null;return frais()}
