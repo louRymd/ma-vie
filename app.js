@@ -361,17 +361,19 @@ const envies=()=>list('envie').sort((a,b)=>!!a.done-!!b.done||rang(a,b)||a.at-b.
 const somme=(L,k)=>L.reduce((s,x)=>s+(+x[k]||0),0);
 const epargne=()=>({total:+ep().val||0,cible:+ep().cible||0,coussin:+ep().coussin||0});
 let regle=false; // petite roue : modifier l'objectif
+let epMod=''; // montant en cours de modification : 'val' (épargne) ou 'avenir' (vide = calcul automatique)
+const CRAY='<span class="cray" aria-hidden="true">✎</span>';
 let AV=null; // recettes à encaisser, lues dans l'outil du Mac
 const lireAv=async()=>{
   AV=items.get('avenir')||null;if(!AV)return; // seulement sur le Mac
   try{const a=await (await duMac('/api/avenir')).json();if(!a.ok)return;const v={kind:'avenir',ok:true,taux:a.taux,frais:a.frais,recettes:a.recettes.map(x=>({montant:x.montant,facture:x.facture})),maj:today()};
     if(JSON.stringify({...v,maj:0})!==JSON.stringify({...AV,maj:0})||AV?.maj!==v.maj)put('avenir',v);AV=v}catch(e){}
 };
-const net=m=>m*(1-(AV?.taux||0)/100),poche=()=>AV?.ok?Math.max(0,net(brutAv())-(AV.frais||0)):0,brutAv=()=>somme(AV?.recettes||[],'montant');
-const gros=()=>{const e=epargne();return `<div class="gros"><b>${eur(e.total)}</b>${e.cible?`<span>sur ${eur(e.cible)}</span>`:''}</div>${e.cible?bar(pct(e.total,e.cible)):''}`};
+const net=m=>m*(1-(AV?.taux||0)/100),pocheAuto=()=>AV?.ok?Math.max(0,net(brutAv())-(AV.frais||0)):0,avMain=()=>ep().avenir!=null&&ep().avenir!=='',poche=()=>avMain()?+ep().avenir||0:pocheAuto(),brutAv=()=>somme(AV?.recettes||[],'montant');
+const gros=()=>{const e=epargne();return `<div class="gros">${epMod==='val'?num(EP,'val','Mon épargne'):`<button class="epm" data-act="epmod" data-k="val" title="Modifier"><b>${eur(e.total)}</b>${CRAY}</button>`}${e.cible?`<span>sur ${eur(e.cible)}</span>`:''}</div>${e.cible?bar(pct(e.total,e.cible)):''}`};
 function listeEnvies(){
   const E=envies(),V=E.filter(e=>!e.done),D=+items.get('j-dubai')?.mis||0,tot=somme(V,'prix'),mis=somme(V,'mis'),libre=epargne().total-mis-D,n=poche();
-  return `<section class="pan"><h2>${ti('b:envies',"Ma liste d'envies")}</h2><div class="mois"><div><span>Il me faut en tout</span><b>${eur(tot)}</b></div><div><span>Déjà réparti</span><b>${eur(mis)}</b></div><div><span>Reste à répartir${D?`, ${eur(D)} gardés pour Dubaï`:''}</span><b class="${libre<0?'ko':''}">${eur(libre)}</b></div>${AV?.ok&&n?`<div><span>Avec l'argent à venir</span><b>${eur(libre+n)}</b></div>`:''}</div>${tot?lig('Toute ma liste',pct(mis,tot),`il manque ${eur(Math.max(0,tot-mis))}`):''}
+  return `<section class="pan"><h2>${ti('b:envies',"Ma liste d'envies")}</h2><div class="mois"><div><span>Il me faut en tout</span><b>${eur(tot)}</b></div><div><span>Déjà réparti</span><b>${eur(mis)}</b></div><div><span>Reste à répartir${D?`, ${eur(D)} gardés pour Dubaï`:''}</span><b class="${libre<0?'ko':''}">${eur(libre)}</b></div>${n?`<div><span>Avec l'argent à venir</span><b>${eur(libre+n)}</b></div>`:''}</div>${tot?lig('Toute ma liste',pct(mis,tot),`il manque ${eur(Math.max(0,tot-mis))}`):''}
 ${E.length?zone('ordre','envie',E.map(e=>{const p=e.done?100:pct(e.mis,e.prix);return `<article class="env ${e.done?'done':''}" data-sid="${esc(e.id)}">${hd(e.title)}${chk(e.id,'done','Acheté')}<div class="at">${txt(e.id,'title','Envie','t2')}</div><label>Prix (€)${num(e.id,'prix','Prix')}</label><label>J'y mets (€)${num(e.id,'mis',"J'y mets")}</label><div class="lav"><span>${e.done?'Acheté':+e.prix?(+e.mis||0)>=e.prix?'Financé':`Il manque ${eur(e.prix-(+e.mis||0))}`:'Prix à fixer'}</span><b>${p} %</b>${bar(p)}</div>${x('vdel',e.id)}</article>`}).join(''),'div','envs'):''}
 <form class="qa" data-form="envie"><input class="in" id="qv" placeholder="Nouvelle envie : sac, voyage, canapé…" aria-label="Nouvelle envie" autocomplete="off"><input type="number" step="any" min="0" class="in num" id="qv-p" placeholder="Prix" aria-label="Prix" style="width:120px"><button class="btn">Ajouter</button></form></section>`;
 }
@@ -384,7 +386,7 @@ function parts(){
 }
 function finances(){
   const f=items.get('fin')||{},reste=(+f.rev||0)-(+f.charges||0);
-  return tete('Épargne')+blocs('epargne',[{id:'ep',n:'Mon épargne',w:12,h:`<section class="pan creme ro"><div class="ph" style="margin:0;min-height:0"><h2>${ti('b:ep','Mon épargne')}</h2><span class="rg">${regle?`<label>Objectif global (€)${num(EP,'cible','Objectif global')}</label><label>Coussin (€)${num(EP,'coussin','Coussin de sécurité')}</label>`:''}<button class="ib" data-act="regle" aria-expanded="${regle}" aria-label="Modifier mon objectif" title="Modifier mon objectif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg></button></span></div><div class="epd"><div>${gros()}${poche()?`<p>À venir : <b>${eur(poche())}</b>${AV?.maj&&AV.maj!==today()?` <small>au ${court(AV.maj)}</small>`:''}</p>`:''}</div>${parts()}</div><form class="vers" data-form="verser" data-id="${EP}"><input type="number" step="any" class="in num" id="v-${EP}" placeholder="Montant" aria-label="Montant"><button class="btn">Ajouter</button><button class="btn lt" name="moins" value="1">Retirer</button></form></section>`},{id:'envies',n:"Liste d'envies",w:12,h:listeEnvies()},{id:'mois',n:'Mois type',w:12,h:`<section class="pan"><h2>${ti('b:mois','Mon mois type')}</h2><div class="mois"><label>Je gagne (€)${num('fin','rev','Je gagne')}</label><label>Charges fixes (€)${num('fin','charges','Charges fixes')}</label><div><span>Il me reste</span><b class="${reste<0?'ko':''}">${+f.rev?eur(reste):'–'}</b></div></div></section>`}]);
+  return tete('Épargne')+blocs('epargne',[{id:'ep',n:'Mon épargne',w:12,h:`<section class="pan creme ro"><div class="ph" style="margin:0;min-height:0"><h2>${ti('b:ep','Mon épargne')}</h2><span class="rg">${regle?`<label>Objectif global (€)${num(EP,'cible','Objectif global')}</label><label>Coussin (€)${num(EP,'coussin','Coussin de sécurité')}</label>`:''}<button class="ib" data-act="regle" aria-expanded="${regle}" aria-label="Modifier mon objectif" title="Modifier mon objectif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg></button></span></div><div class="epd"><div>${gros()}${epMod==='avenir'?`<p class="avm"><label>À venir : ${num(EP,'avenir','À venir').replace('placeholder="0"',`placeholder="${Math.round(pocheAuto())}"`)}</label>${pocheAuto()?`<small>Laisse vide pour le calcul automatique (${eur(pocheAuto())})</small>`:''}</p>`:pocheAuto()||avMain()?`<p><button class="epm" data-act="epmod" data-k="avenir" title="Modifier">À venir : <b>${eur(poche())}</b>${CRAY}</button>${!avMain()&&AV?.maj&&AV.maj!==today()?` <small>au ${court(AV.maj)}</small>`:''}</p>`:''}</div>${parts()}</div><form class="vers" data-form="verser" data-id="${EP}"><input type="number" step="any" class="in num" id="v-${EP}" placeholder="Montant" aria-label="Montant"><button class="btn">Ajouter</button><button class="btn lt" name="moins" value="1">Retirer</button></form></section>`},{id:'envies',n:"Liste d'envies",w:12,h:listeEnvies()},{id:'mois',n:'Mois type',w:12,h:`<section class="pan"><h2>${ti('b:mois','Mon mois type')}</h2><div class="mois"><label>Je gagne (€)${num('fin','rev','Je gagne')}</label><label>Charges fixes (€)${num('fin','charges','Charges fixes')}</label><div><span>Il me reste</span><b class="${reste<0?'ko':''}">${+f.rev?eur(reste):'–'}</b></div></div></section>`}]);
 }
 
 /* ---------- Routines ---------- */
@@ -563,7 +565,7 @@ function accueil(){
   const t=today(),G=goals(),O=ouvertes(),r=taux(lundi()),dj=jour(t),P=projets().filter(p=>!VOY.includes(p.id)&&!['0','3'].includes(dans('projets',p.stat))),D=items.get('j-dubai'),f=G.filter(g=>g.done).length,S=G.filter(g=>g.star&&!g.done);
   return blocs('accueil',[{id:'hero',n:'Bandeau',w:12,h:`<section class="hero bas2">${cov('accueil')}<div><h1>${dj[0].toUpperCase()+dj.slice(1)}</h1>${mantra()?`<p class="mant">${esc(mantra())}</p>`:''}</div></section>`},
 horo()&&{id:'horo',n:'Horoscope',w:12,h:horo()},
-{id:'ep',n:'Épargne',w:7,h:`<a class="pan creme" href="#epargne"><h2>${ti('b:ep','Mon épargne')}</h2><div class="gros" style="margin-bottom:0"><b>${eur(epargne().total)}</b></div>${poche()?`<p class="avenir">+ ${eur(poche())} à venir</p>`:''}</a>`},
+{id:'ep',n:'Épargne',w:7,h:`<a class="pan creme" href="#epargne">${epargne().cible?(({total:a,cible:c})=>`<h2>${ti('b:epobj','Mon objectif')}</h2><div class="gros"><b>${eur(a)}</b><span>sur ${eur(c)}</span></div>${bar(pct(a,c))}<p class="epman">${a<c?`Il manque <b>${eur(c-a)}</b>`:'<b>Objectif atteint</b>'}</p>`)(epargne()):`<h2>${ti('b:ep','Mon épargne')}</h2><div class="gros" style="margin-bottom:0"><b>${eur(epargne().total)}</b></div>`}${poche()?`<p class="avenir">+ ${eur(poche())} à venir</p>`:''}</a>`},
 {id:'prios',n:'Priorités',w:5,h:`<section class="pan"><h2>${ti('b:prios','Priorités de la semaine')}</h2>${prios(lundi())}</section>`},
 {id:'afaire',n:'À faire',w:7,h:`<section class="pan"><h2>${ti('b:afaire','À faire')}</h2><form class="qa vite" data-form="action"><input class="in" id="qa-t" placeholder="Ajouter une tâche, puis Entrée" aria-label="Ajouter une tâche" autocomplete="off"><input type="date" class="in dt" id="qa-d" aria-label="Date, facultative"><button class="btn">Ajouter</button></form>${aFaire()}</section>`},
 D&&{id:'dubai',n:'Dubaï',w:5,h:`<a class="tuile" href="#dubai"><img src="${esc(photo(items.get('covers')?.dubai||COV.dubai))}" alt=""><div><h2>${esc(nomT('page:dubai','Dubaï'))}${depart()&&reste(depart())>0?`, J-${reste(depart())}`:''}</h2>${ESP?`<p class="avec">avec ${esc(autres())}</p>`:''}</div></a>`},
@@ -726,7 +728,7 @@ function show(){
   if(VUES[route]){view.innerHTML=`<div class="pg">${VUES[route][1]()}</div>`;hauteur();ranger2();monterCarte()}else tableau(route,p);
 }
 const hauteur=()=>{if(!CSS.supports('field-sizing','content'))for(const t of view.querySelectorAll('textarea.tx')){t.style.height='auto';t.style.height=t.scrollHeight+'px'}};
-function go(){regle=false;if(edit&&!VUES[location.hash.slice(1)||'accueil']){edit=false;document.body.classList.remove('edit');roue.setAttribute('aria-pressed',false)}route=location.hash.slice(1)||'accueil';sel=null;adding=null;show();scrollTo(0,0)}
+function go(){regle=false;epMod='';if(edit&&!VUES[location.hash.slice(1)||'accueil']){edit=false;document.body.classList.remove('edit');roue.setAttribute('aria-pressed',false)}route=location.hash.slice(1)||'accueil';sel=null;adding=null;show();scrollTo(0,0)}
 addEventListener('hashchange',go);
 /* Rafraîchir sans perdre le curseur ni avaler un clic en cours */
 let bas=false,att2=false;
@@ -849,6 +851,7 @@ view.addEventListener('click',e=>{
     if(act==='sem')decal+=+i;
     else if(act==='prioadd'){const s=items.get(id)||defaut(id);items.set(id,s);s.prio=[...(s.prio||[]),{t:'',d:false}];save(id);return frais(`${id}_prio-${s.prio.length-1}-t`)}
     else if(act==='priodel'){const s=items.get(id),old=s.prio[+i];s.prio.splice(+i,1);save(id);frais();return toast(id==='s-liste'?'Retiré de ta liste.':'Priorité retirée.',()=>{s.prio.splice(+i,0,old);save(id);show()})}
+    else if(act==='epmod'){epMod=b.dataset.k;frais(EP+'_'+epMod);const c=document.getElementById(EP+'_'+epMod);c?.focus();c?.select?.();return}
     else if(act==='regle'){regle=!regle;return frais(regle?EP+'_cible':undefined)}
     else if(act==='cov'&&id!==animalK())return choisir(id);
     else if(act==='cov'||act==='gal'){vers=act==='gal'?'galerie':id;return $('#file').click()}
@@ -921,12 +924,14 @@ view.addEventListener('change',e=>{
   if(t.type==='checkbox'){poser(d.d,d.p,t.checked);const e=items.get(d.d);if(e.kind==='envie'&&e.done&&+e.prix)toast(`Acheté. Retire ${eur(e.prix)} de ton épargne si tu l'as payé avec.`)}else if(t.type==='date')poser(d.d,d.p,t.value,300);else if(t.tagName==='SELECT')poser(d.d,d.p,isNaN(+t.value)?t.value:+t.value);
   if(t.type==='date')return; // la date se rafraîchit en quittant le champ, pour ne pas couper la frappe
   if(d.d===EP&&(d.p==='cible'||d.p==='coussin'))regle=false;
+  if(d.d===EP&&(d.p==='val'||d.p==='avenir')){if(d.p==='val'&&t.value==='')poser(EP,'val',0);epMod=''}
   setTimeout(frais,0);
 });
 view.addEventListener('toggle',e=>{if(e.target.matches?.('[data-gd]')&&!edit)localStorage.setItem('animalOuvert',e.target.open?'1':'0')},true);
 view.addEventListener('toggle',e=>{const k=e.target.dataset?.rp;if(k&&!edit)localStorage.setItem(k,e.target.open?'0':'1')},true);
 view.addEventListener('toggle',e=>{const k=e.target.dataset?.ctc;if(k)e.target.open?ctOuverts.add(k):ctOuverts.delete(k);if(k&&e.target.open)hauteur()},true);
 view.addEventListener('input',e=>{const c=e.target.closest('.ctc'),p=e.target.dataset.p;if(c&&(p==='title'||p==='quoi'))c.querySelector(p==='title'?'summary b':'summary span').textContent=e.target.value||(p==='title'?'Sans nom':'')});
+view.addEventListener('focusout',e=>{const d=e.target.dataset;if(epMod&&d.d===EP&&d.p===epMod){epMod='';setTimeout(frais,0)}});
 view.addEventListener('focusout',e=>{const d=e.target.dataset;if(d.p==='lien'&&lienMod.delete(d.d))setTimeout(frais,0)});
 view.addEventListener('focusout',e=>{if(e.target.type==='date'&&e.target.dataset.d)setTimeout(frais,0)});
 view.addEventListener('keydown',e=>{

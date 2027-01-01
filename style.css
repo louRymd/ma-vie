@@ -224,3 +224,7 @@ body.vbfull{display:block}body.vbfull aside{display:none}.vbplein{padding:10px 0
 @media(max-width:560px){.ach .at{flex:1 1 calc(100% - 100px)}.achq{margin-left:30px}}
 .ach{column-gap:6px}.ach .hd{margin-right:-4px}.qa[data-form=achat] .in{width:auto}#qac-l{flex:1 1 180px}#qac-p{flex:0 1 110px;text-align:left}#qac-c{flex:0 1 190px}@media(max-width:560px){.qa[data-form=achat] .in{flex:1 1 100%}.qa[data-form=achat] #qac-p,.qa[data-form=achat] #qac-c{flex:1 1 40%}}
 .acl{display:inline-flex;align-items:center;gap:7px;color:inherit}.acl svg{color:var(--b)}.ace{display:block;color:var(--soft);font-size:12px;white-space:normal;margin-top:2px}
+
+/* Épargne : montants modifiables au clic, crayon au survol */
+.epm{font:inherit;color:inherit;text-align:left;cursor:pointer;padding:0;display:inline-flex;align-items:baseline;gap:8px}.epm .cray{font-size:15px;color:var(--soft);opacity:0;transition:opacity .15s}.epm:hover .cray,.epm:focus-visible .cray{opacity:1}@media(hover:none){.epm .cray{opacity:.55}}.avm label{display:inline-flex;align-items:center;gap:8px}.avm .in,.gros .in{margin:0;width:140px}.avm small{display:block;margin-top:4px}
+.epman{margin:10px 0 0}
