@@ -239,6 +239,10 @@ document.addEventListener('input',e=>{
   else if(d.kt)maj(o=>{o.obj=structuredClone(OBJ());for(const c of o.obj)for(const a of c.cats)if(a.id===d.kt&&c.id===d.ci)a.t=v},500);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('ti'))e.target.blur()});
+/* Un montant ne change que si on le tape : ni la molette, ni les flèches du clavier ne le touchent */
+const chiffre=e=>e?.type==='number';
+document.addEventListener('wheel',()=>{const a=document.activeElement;if(chiffre(a))a.blur()},{capture:true,passive:true});
+document.addEventListener('keydown',e=>{if(chiffre(e.target)&&(e.key==='ArrowUp'||e.key==='ArrowDown'))e.preventDefault()},true);
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-ed]');if(!b)return;const {ed,id,k,i}=b.dataset,B=items.get(id);
   if(ed==='fin')return modifier(false);
