@@ -35,6 +35,6 @@ function horoscope(s,j){
   const c=ciel(j),k=ZOD.indexOf(s),sg=p=>Math.floor(c[p]/30),L=sg('Lune'),n=Math.floor(Date.parse(j)/864e5),nom=i=>SIGNES.find(x=>x[0]===ZOD[i])[1],th=i=>THEME[(i-k+12)%12];
   const dom=(t,cle,p,quoi,i)=>{const q=sg(p),a=accord(L,k)+accord(q,k)+accord(L,q),v=a<0?0:a<2?1:a<4?2:3;return [t,TON[cle][v][(n+i)%4],[CONSEIL[cle][v],`${p}, la planète ${quoi}, est en ${nom(q)} : ${LIEN(accord(q,k))} et met l'accent sur ${th(q)}.`]]};
   const ph=phase((c.Lune-c.Soleil+360)%360);
-  return {lune:ph[0],nom:ph[1],sens:SENS[PHASES.indexOf(ph)],lignes:[['Perso',PERSO[(L-k+12)%12][n%3],[`La Lune est en ${nom(L)} : aujourd'hui, l'accent est sur ${th(L)}.`]],dom('Travail','travail','Mercure','des échanges',0),dom('Amour','amour','Vénus',"de l'amour",2)]};
+  return {i:PHASES.indexOf(ph),lune:ph[0],nom:ph[1],sens:SENS[PHASES.indexOf(ph)],lignes:[['Perso',PERSO[(L-k+12)%12][n%3],[`La Lune est en ${nom(L)} : aujourd'hui, l'accent est sur ${th(L)}.`]],dom('Travail','travail','Mercure','des échanges',0),dom('Amour','amour','Vénus',"de l'amour",2)]};
 }
 if(typeof module!=='undefined')module.exports={SIGNES,signeDe,ciel,horoscope};

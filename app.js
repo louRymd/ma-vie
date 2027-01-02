@@ -530,7 +530,7 @@ function actionsVue(){
 const MOIS1=MOIS.map(m=>m.toLowerCase()),profil=()=>items.get('profil')||{};
 function horo(){
   const p=profil();if(!p.mois||!p.horo)return '';const s=signeDe(p.mois,p.jour),h=horoscope(s[0],today());
-  return `<section class="pan horo" data-voir="cyhoro" ${edit?'':'tabindex="0" role="button" aria-label="Mon horoscope, voir le détail"'}><div class="lun"><span aria-hidden="true">${h.lune}</span><small>${h.nom}</small></div><div><h2>${ti('b:horo','Mon horoscope')} <small>${s[1]}</small></h2><dl>${h.lignes.map(([t,x])=>`<dt>${t}</dt><dd>${esc(x)}</dd>`).join('')}</dl></div></section>`;
+  return `<section class="pan horo" data-voir="cyhoro" ${edit?'':'tabindex="0" role="button" aria-label="Mon horoscope, voir le détail"'}><div class="lun">${luneSvg(h.i)}<small>${h.nom}</small></div><div><h2>${ti('b:horo','Mon horoscope')} <small>${s[1]}</small></h2><dl>${h.lignes.map(([t,x])=>`<dt>${t}</dt><dd>${esc(x)}</dd>`).join('')}</dl></div></section>`;
 }
 function demanderAnniv(){
   const p=profil(),d=$('#dlg');
@@ -569,20 +569,25 @@ function calculCycle(R,t){
   const haut=max||moy+4,retard=ecartJ(proch,t),feu=encours?(ecartJ(der.d,t)>=7?'o':'v'):j-1<=haut?'v':retard>7?'r':'o';
   return {feu,haut,j,moy,min,max,proch,ovu,ph,encours,ouvert:encours&&!der.f,retard,n:E.length};
 }
+/* Dessins au trait, dans la couleur du thème */
+const TRAIT={goutte:'<path d="M12 3.5c3.2 4 5.5 6.9 5.5 10a5.5 5.5 0 0 1-11 0c0-3.1 2.3-6 5.5-10z"/>',pousse:'<path d="M12 20.5v-9M12 14c0-3.6-2.4-5.6-6.5-5.6 0 3.8 2.4 5.6 6.5 5.6zM12 11.2c0-3.8 2.4-6 6.5-6 0 4-2.4 6-6.5 6z"/>',fleur:[0,72,144,216,288].map(d=>`<ellipse cx="12" cy="6.7" rx="2.6" ry="3.3" transform="rotate(${d} 12 12)"/>`).join('')+'<circle cx="12" cy="12" r="1.7"/>',feuille:'<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8.5-8.5"/>',coeur:'<path d="M12 19.5s-7-4.3-7-9.3A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.2c0 5-7 9.3-7 9.3z"/>',eclair:'<path d="M13 3.5 6.5 13.5h5L11 20.5l6.5-10h-5z"/>',lune:'<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.4 6.4 0 0 0 10 10z"/>',bol:'<path d="M4 11.5h16a8 8 0 0 1-16 0zM9.3 8.5c0-1.5 1.2-1.5 1.2-3M13.5 8.5c0-1.5 1.2-1.5 1.2-3"/>',agenda:'<path d="M6 6h12a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V7.5A1.5 1.5 0 0 1 6 6zM4.5 10.5h15M9 4v3.5M15 4v3.5"/>'};
+const trait=k=>`<svg class="tr" viewBox="0 0 24 24" aria-hidden="true">${TRAIT[k]}</svg>`;
+/* La Lune du jour : i = 0 (nouvelle) à 7, 4 = pleine */
+const luneSvg=i=>{const c=Math.cos(i*Math.PI/4),x=Math.abs(c)*20,m=i<4;return `<svg class="lu" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/>${i===4?'<circle class="cl" cx="24" cy="24" r="20"/>':i?`<path class="cl" d="M24 4A20 20 0 0 ${m?1:0} 24 44A${x.toFixed(2)} 20 0 0 ${(m?c>0.01:c<-0.01)?0:1} 24 4z"/>`:''}</svg>`};
 /* Les quatre phases : symbole, nom, ce que ça veut dire en court, puis en détail */
-const PHASE={regles:['🩸','Règles','Ton corps repart à zéro, vas-y doucement.',"L'utérus élimine sa muqueuse. Fatigue et crampes sont courantes."],apres:['🌱','Après','Ton énergie remonte souvent.',"Un nouvel ovule se prépare. L'énergie et l'humeur remontent souvent."],ovu:['🌸','Ovulation',"Un ovule est libéré, c'est là que tu es la plus fertile.","Un ovule est libéré. C'est le moment le plus fertile, avec les 5 jours d'avant."],avant:['🍂','Avant',"Ton corps se prépare aux règles, l'humeur peut bouger.",'Le corps se prépare aux règles. Fatigue, fringales, peau et humeur sensibles sont possibles.']};
+const PHASE={regles:['goutte','Règles','Ton corps repart à zéro, vas-y doucement.',"L'utérus élimine sa muqueuse. Fatigue et crampes sont courantes."],apres:['pousse','Après','Ton énergie remonte souvent.',"Un nouvel ovule se prépare. L'énergie et l'humeur remontent souvent."],ovu:['fleur','Ovulation',"Un ovule est libéré, c'est là que tu es la plus fertile.","Un ovule est libéré. C'est le moment le plus fertile, avec les 5 jours d'avant."],avant:['feuille','Avant',"Ton corps se prépare aux règles, l'humeur peut bouger.",'Le corps se prépare aux règles. Fatigue, fringales, peau et humeur sensibles sont possibles.']};
 const jm=d=>jour(d,{day:'numeric',month:'long'}).replace(/^1 /,'1er ');
 function cycle(page){
   const doc=items.get('cycle');if(!doc)return '';const c=calculCycle(doc.r||[],today()),T=ti('b:cycle','Mon cycle'),B=c?.ouvert?['cyfin','Elles sont finies']:['cydeb','Mes règles ont commencé'];
   const bas=`<div class="cyb">${c?.encours&&!c.ouvert?'':`<button class="btn lt" data-act="${B[0]}">${B[1]}</button>`}<button class="lk" data-act="${page?'cydates':'cyvoir'}">${page?'Mes dates':'Noter ma journée'}</button></div>`;
   if(!c)return `<section class="pan cyc" ${page?'':'data-voir="cyvoir"'}><h2>${T}</h2><p class="nul">Ajoute le premier jour de tes dernières règles.</p>${bas}</section>`;
   const P=c.ph==='retard'?'avant':c.ph,N={regles:'Règles',apres:'Après les règles',ovu:'Ovulation estimée',avant:'Avant les règles',retard:'Règles attendues'}[c.ph],o=c.moy-13,js={regles:'jours 1 à 5',apres:`jours 6 à ${o-2}`,ovu:`jours ${o-1} à ${o+1}`,avant:`à partir du jour ${o+2}`};
-  const bande=`<ol class="cyp">${Object.entries(PHASE).map(([k,x])=>`<li ${k===P?'aria-current="step"':''}><span aria-hidden="true">${x[0]}</span>${x[1]}</li>`).join('')}</ol>`;
-  const quoi=page?`<div class="cyq">${Object.entries(PHASE).map(([k,x])=>`<p ${k===P?'class="ici"':''}><span aria-hidden="true">${x[0]}</span><span><b>${{regles:'Règles',apres:'Après les règles',ovu:'Ovulation',avant:'Avant les règles'}[k]}</b> <small>${js[k]}${k===P?', tu es là':''}</small><br>${x[3]}</span></p>`).join('')}</div>`:'';
+  const bande=`<ol class="cyp">${Object.entries(PHASE).map(([k,x])=>`<li ${k===P?'aria-current="step"':''}><span>${trait(x[0])}</span>${x[1]}</li>`).join('')}</ol>`;
+  const quoi=page?`<div class="cyq">${Object.entries(PHASE).map(([k,x])=>`<p ${k===P?'class="ici"':''}><span>${trait(x[0])}</span><span><b>${{regles:'Règles',apres:'Après les règles',ovu:'Ovulation',avant:'Avant les règles'}[k]}</b> <small>${js[k]}${k===P?', tu es là':''}</small><br>${x[3]}</span></p>`).join('')}</div>`:'';
   const F={v:'Normal pour toi',o:c.encours?'Règles plus longues que la normale':"Plus tard que d'habitude",r:'Gros retard, à vérifier'}[c.feu];
   if(page==='plus')return `<details><summary>Les 4 phases expliquées</summary>${quoi}</details><details><summary>Les couleurs du cercle</summary>${`<div class="cyg"><p><i class="fv"></i>Vert : normal, jusqu'à ${c.haut} jours${c.n?', comme tes cycles notés':''}</p><p><i class="fo"></i>Orange : plus long que d'habitude, ou règles de plus de 7 jours</p><p><i class="fr"></i>Rouge : plus de 7 jours de retard. Un test de grossesse si c'est possible, sinon un avis médical</p></div>`}</details>`;
   const s=c.ph==='retard'?c.retard?`Prévues le ${jm(c.proch)}, il y a ${c.retard} jour${c.retard>1?'s':''}`:"Prévues aujourd'hui":`Prochaines règles vers le ${jm(c.proch)}`;
-  return `<section class="pan cyc" ${page?'':'data-voir="cyvoir"'}><div class="cyt"><div class="cyj f${c.feu}"><small>Jour</small><b>${c.j}</b></div><div><h2>${T}</h2><p class="cyf f${c.feu}"><b>${F}</b></p><p>${N}</p><p class="nul">${s}</p></div></div>${bande}${page?'':`<p class="cym">${esc(CONSEILS[momentC(c)].moral)}</p>`}${bas}</section>`;
+  return `<section class="pan cyc" ${page?'':'data-voir="cyvoir"'}><div class="cyt"><div class="cyj f${c.feu}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="fd" cx="60" cy="60" r="54"/><circle class="av" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="${Math.min(100,Math.round(c.j/c.haut*100))} 100" transform="rotate(-90 60 60)"/></svg><small>Jour</small><b>${c.j}</b></div><div><h2>${T}</h2><p class="cyf f${c.feu}"><b>${F}</b></p><p>${N}</p><p class="nul">${s}</p></div></div>${bande}${page?'':`<p class="cym">${esc(CONSEILS[momentC(c)].moral)}</p>`}${bas}</section>`;
 }
 /* La journée à noter : un doc « cyj », j = {date: {h,e,s,p,g}}, chaque note va de 1 à 3 */
 const NOTES=[['h','Humeur',['Basse','Moyenne','Bonne']],['e','Énergie',['Basse','Moyenne','Bonne']],['s','Sommeil',['Mauvais','Moyen','Bon']],['p','Peau',['Boutons','Moyenne','Nette']],['g','Sport',['Non','Un peu','Oui']]];
@@ -605,7 +610,7 @@ function rappelNotes(R){
 }
 function conseilJour(R){
   const t=today(),c=calculCycle(R,t);if(!c)return '';const k=momentC(c),x=CONSEILS[k],n=Math.floor(Date.parse(t)/864e5),doc=items.get('cycle'),su=(k==='avant'&&-c.retard<=4)&&doc.su;
-  return `<section class="cyc2"><h3>Ta journée : ${x.t.toLowerCase()}</h3>${su?`<p class="ici">${esc(su)}</p>`:''}${rappelNotes(R)}${[['💭','Moral',x.moral],['⚡','Énergie',x.energie],['🌙','Sommeil',x.sommeil],['🍽️','À manger',x.manger+' <b>Idée du jour :</b> '+x.plats[n%4]+'.'],['🗓️','Organisation',x.orga]].map(([e,a,b])=>`<div><span aria-hidden="true">${e}</span><p><b>${a}</b><br>${b}</p></div>`).join('')}${k==='avant'?`<details><summary>Si c'est très dur à chaque fois</summary><p>Quand le moral s'effondre avant chaque cycle au point de gêner ta vie, ça a un nom et ça se soigne. Note tes journées pendant 2 cycles et montre-les à un médecin ou une sage-femme.</p><p>Si tu as des idées noires, n'attends pas que ça passe : en France, le 3114 répond gratuitement jour et nuit. En danger immédiat, appelle les urgences là où tu es.</p></details>`:''}</section>`;
+  return `<section class="cyc2"><h3>Ta journée : ${x.t.toLowerCase()}</h3>${su?`<p class="ici">${esc(su)}</p>`:''}${rappelNotes(R)}${[['coeur','Moral',x.moral],['eclair','Énergie',x.energie],['lune','Sommeil',x.sommeil],['bol','À manger',x.manger+' <b>Idée du jour :</b> '+x.plats[n%4]+'.'],['agenda','Organisation',x.orga]].map(([e,a,b])=>`<div><span>${trait(e)}</span><p><b>${a}</b><br>${b}</p></div>`).join('')}${k==='avant'?`<details><summary>Si c'est très dur à chaque fois</summary><p>Quand le moral s'effondre avant chaque cycle au point de gêner ta vie, ça a un nom et ça se soigne. Note tes journées pendant 2 cycles et montre-les à un médecin ou une sage-femme.</p><p>Si tu as des idées noires, n'attends pas que ça passe : en France, le 3114 répond gratuitement jour et nuit. En danger immédiat, appelle les urgences là où tu es.</p></details>`:''}</section>`;
 }
 function tendances(R){
   const P={};for(const [d,v] of Object.entries(notesJ())){const p=phaseJ(R,d);if(p&&Object.keys(v).length)(P[p]??=[]).push(v)}
@@ -625,7 +630,7 @@ function detailCycle(){
 }
 function detailHoro(){
   const s=signeDe(profil().mois,profil().jour),h=horoscope(s[0],today()),D=$('#dlg');
-  D.innerHTML=`<div class="cyd"><h2>Mon horoscope <small>${s[1]}</small></h2><section><h3>${h.lune} ${h.nom}</h3><p>${esc(h.sens)}</p></section>${h.lignes.map(([t,x,p])=>`<section><h3>${t}</h3><p><b>${esc(x)}</b></p>${p.map(y=>`<p>${esc(y)}</p>`).join('')}</section>`).join('')}<button class="btn" data-fermer>Fermer</button></div>`;
+  D.innerHTML=`<div class="cyd"><h2>Mon horoscope <small>${s[1]}</small></h2><section><h3>${h.nom}</h3><p>${esc(h.sens)}</p></section>${h.lignes.map(([t,x,p])=>`<section><h3>${t}</h3><p><b>${esc(x)}</b></p>${p.map(y=>`<p>${esc(y)}</p>`).join('')}</section>`).join('')}<button class="btn" data-fermer>Fermer</button></div>`;
   if(!D.open)D.showModal();D.scrollTop=0;
 }
 /* Cliquer n'importe où sur la carte ouvre le détail (sauf en mode modification) */
