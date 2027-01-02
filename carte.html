@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#120d0a"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Ma carte de Dubaï</title>
 <link rel="icon" href="icone-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Instrument+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=70">
 <style>
 body{display:block}main{max-width:1500px;margin:auto;padding:22px max(2.4vw,16px) 40px}main h1{font:500 40px/1.1 var(--serif);letter-spacing:0}main>p{margin:6px 0 0;color:var(--soft)}
 .lu{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.lu i{font-style:normal;color:var(--b);flex:none;width:16px}.lu.non{color:var(--soft)}.mot{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.avis{font:500 26px/1.1 var(--serif);margin:0}.cl2 .lu{flex:1;border:0}.etat{font-weight:600;margin:0}
@@ -18,7 +18,7 @@ const pct=(a,b)=>b>0?Math.max(0,Math.min(100,Math.round((+a||0)/b*100))):0,bar=p
 const prive=()=>items.get('prive')||{},animalNom=()=>prive().animal?.nom||'mon animal';
 let toastT;function toast(m){const t=document.getElementById('toast');t.firstElementChild.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)}
 </script>
-<script src="carte.js?v=69"></script>
+<script src="carte.js?v=70"></script>
 <script>
 const panneauA=panneau;
 /* Même panneau que dans l'appli, mais tout ce qui se modifie devient du texte */
