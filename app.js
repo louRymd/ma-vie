@@ -159,7 +159,7 @@ const repli=(p,b)=>{if(edit||!REPLI.includes(p)||['hero',animalK()].includes(b.i
   return `<details class="gd rp" data-rp="${esc(k)}" ${localStorage.getItem(k)==='1'?'':'open'}><summary class="gsum"><b class="gti">${esc(t)}</b><span class="gin"></span><span class="gch" aria-hidden="true">⌄</span></summary>${b.h}</details>`};
 function blocs(p,L){
   pageB=p;
-  const conf=mise().b?.[p]||[],pos=id=>{const i=conf.findIndex(c=>c.id===id);return i>=0?i:id==='horo'?conf.findIndex(c=>c.id==='hero')+.5:999};
+  const conf=mise().b?.[p]||[],pos=id=>{const i=conf.findIndex(c=>c.id===id);return i>=0?i:id==='horo'?conf.findIndex(c=>c.id==='hero')+.5:id==='cycle'?pos('horo')+.2:999};
   const A=[...L.filter(b=>b&&b.h),...list('bloc').filter(b=>b.page===p).sort((a,b)=>a.at-b.at).map(b=>({id:b.id,n:b.title||TYPES[b.type][0],w:['colonnes','titre'].includes(b.type)?12:6,h:bloc(b),perso:1}))].map(b=>{const c=conf.find(c=>c.id===b.id);return {...b,w:borne(c?.w||b.w),off:!!c?.off}}).map((b,i)=>[b,i]).sort((a,b)=>pos(a[0].id)-pos(b[0].id)||a[1]-b[1]).map(a=>a[0]);
   derniers=A.map(b=>({id:b.id,w:b.w,off:b.off}));const V=A.filter(b=>!b.off),H=A.filter(b=>b.off);
   return (edit?`<div class="eb"><b>Mode modification</b><span>Glisse par les points, renomme en cliquant sur les titres.</span><button class="btn lt" data-ed="menu">+ Ajouter un bloc</button>${conf.length?'<button class="btn lt" data-ed="raz">Remettre comme au début</button>':''}<button class="btn lt" data-ed="style">Mon style</button><button class="btn lt" data-ed="anniv">Anniversaire et horoscope</button>${prive().proprio?'<button class="btn lt" data-ed="demandes">Demandes d\'accès</button>':''}<button class="btn lt" data-ed="tel">Sur mon téléphone</button><button class="btn lt" data-ed="sortir">Se déconnecter</button><button class="btn" data-ed="fin">Terminé</button>${H.length?`<div class="mq">Masqués : ${H.map(b=>`<button data-ed="montrer" data-id="${esc(b.id)}">${esc(b.n)} +</button>`).join('')}</div>`:''}</div>`:'')+
@@ -530,7 +530,7 @@ function actionsVue(){
 const MOIS1=MOIS.map(m=>m.toLowerCase()),profil=()=>items.get('profil')||{};
 function horo(){
   const p=profil();if(!p.mois||!p.horo)return '';const s=signeDe(p.mois,p.jour),h=horoscope(s[0],today());
-  return `<section class="pan horo"><div class="lun"><span aria-hidden="true">${h.lune}</span><small>${h.nom}</small></div><div><h2>${ti('b:horo','Mon horoscope')} <small>${s[1]}</small></h2><dl>${h.lignes.map(([t,x])=>`<dt>${t}</dt><dd>${esc(x)}</dd>`).join('')}</dl></div></section>`;
+  return `<section class="pan horo" data-voir="cyhoro"><div class="lun"><span aria-hidden="true">${h.lune}</span><small>${h.nom}</small></div><div><h2>${ti('b:horo','Mon horoscope')} <small>${s[1]}</small></h2><dl>${h.lignes.map(([t,x])=>`<dt>${t}</dt><dd>${esc(x)}</dd>`).join('')}</dl><button class="lk" data-act="cyhoro">Voir le détail</button></div></section>`;
 }
 function demanderAnniv(){
   const p=profil(),d=$('#dlg');
@@ -553,6 +553,85 @@ function duJourPerso(){
   const p=profil();if(!p.mois&&!(p.rappel>today()))demanderAnniv();
 }
 
+/* ---------- Mon cycle (document « cycle » : r = [{d: premier jour, f: dernier jour}]) ----------
+   Le bloc n'apparaît que si le compte a ce document. Estimation d'après les dates passées, rien de plus. */
+const ecartJ=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+function calculCycle(R,t){
+  const L=[...R].filter(x=>x.d&&x.d<=t).sort((a,b)=>a.d<b.d?-1:1),C=[];
+  /* Des saignements moins de 18 jours après le début précédent ne comptent pas comme un nouveau cycle */
+  for(const x of L)if(!C.length||ecartJ(C[C.length-1].d,x.d)>=18)C.push(x);
+  if(!C.length)return null;
+  const E=C.slice(1).map((x,i)=>ecartJ(C[i].d,x.d)).filter(n=>n<=60).slice(-12),moy=E.length?Math.round(E.reduce((s,n)=>s+n,0)/E.length):28,der=L[L.length-1],deb=C[C.length-1].d;
+  const fin=der.f||(ecartJ(der.d,t)<10?'':plus(der.d,4)),encours=t>=der.d&&(!fin||t<=fin);
+  const j=ecartJ(deb,t)+1,proch=plus(deb,moy),ovu=plus(proch,-14),min=E.length?Math.min(...E):0,max=E.length?Math.max(...E):0;
+  const ph=encours?'regles':t>=proch?'retard':Math.abs(ecartJ(ovu,t))<=1?'ovu':t<ovu?'apres':'avant';
+  return {j,moy,min,max,proch,ovu,ph,encours,ouvert:encours&&!der.f,retard:ecartJ(proch,t),n:E.length};
+}
+const jm=d=>jour(d,{day:'numeric',month:'long'}).replace(/^1 /,'1er ');
+function cycle(page){
+  const doc=items.get('cycle');if(!doc)return '';const c=calculCycle(doc.r||[],today()),T=ti('b:cycle','Mon cycle'),B=c?.ouvert?['cyfin','Elles sont finies']:['cydeb','Mes règles ont commencé'];
+  const bas=`<div class="cyb">${c?.encours&&!c.ouvert?'':`<button class="btn lt" data-act="${B[0]}">${B[1]}</button>`}<button class="lk" data-act="${page?'cydates':'cyvoir'}">${page?'Mes dates':'Noter ma journée'}</button></div>`;
+  if(!c)return `<section class="pan cyc" ${page?'':'data-voir="cyvoir"'}><h2>${T}</h2><p class="nul">Ajoute le premier jour de tes dernières règles.</p>${bas}</section>`;
+  const N={regles:['Règles','Vas-y doucement si tu en as besoin.'],apres:['Après les règles',"L'énergie remonte souvent à ce moment-là."],ovu:['Ovulation estimée','Autour du '+jm(c.ovu)+'.'],avant:['Avant les règles','Un peu de fatigue est possible, ménage-toi.'],retard:['Règles attendues',!c.n?'':c.j-1<=c.max?`Encore dans tes habitudes : tes cycles font ${c.min} à ${c.max} jours.`:`Plus long que d'habitude : tes cycles font ${c.min} à ${c.max} jours.`]}[c.ph];
+  const s=c.ph==='retard'?c.retard?`Prévues le ${jm(c.proch)}, il y a ${c.retard} jour${c.retard>1?'s':''}`:"Prévues aujourd'hui":`Prochaines règles vers le ${jm(c.proch)}`;
+  return `<section class="pan cyc" ${page?'':'data-voir="cyvoir"'}><div class="cyt"><div class="cyj"><small>Jour</small><b>${c.j}</b></div><div><h2>${T}</h2><p><b>${N[0]}</b></p>${N[1]?`<p>${N[1]}</p>`:''}<p class="nul">${s}</p></div></div>${bas}</section>`;
+}
+/* La journée à noter : un doc « cyj », j = {date: {h,e,s,p,g}}, chaque note va de 1 à 3 */
+const NOTES=[['h','Humeur',['Basse','Moyenne','Bonne']],['e','Énergie',['Basse','Moyenne','Bonne']],['s','Sommeil',['Mauvais','Moyen','Bon']],['p','Peau',['Boutons','Moyenne','Nette']],['g','Sport',['Non','Un peu','Oui']]];
+const PHN={regles:'Pendant les règles',apres:'Après les règles',ovu:"Autour de l'ovulation",avant:'Avant les règles'};
+let cyS='',cyM=0;
+const notesJ=()=>items.get('cyj')?.j||{};
+/* Phase d'un jour passé, d'après le vrai début du cycle suivant quand il est connu */
+function phaseJ(R,d){
+  const suiv=R.map(x=>x.d).filter(x=>x>d).sort()[0],c=calculCycle(R,d);if(!c)return '';
+  if(c.encours)return 'regles';const fin=suiv||c.proch,o=plus(fin,-14);return d>=fin?'':Math.abs(ecartJ(o,d))<=1?'ovu':d<o?'apres':'avant';
+}
+function tendances(R){
+  const P={};for(const [d,v] of Object.entries(notesJ())){const p=phaseJ(R,d);if(p&&Object.keys(v).length)(P[p]??=[]).push(v)}
+  const L=Object.keys(PHN).filter(p=>P[p]?.length>=3);if(L.length<2)return '<p class="nul">Note tes journées : dès que deux phases ont 3 jours notés, tu verras ici ce qui change.</p>';
+  return `<dl class="cyo">${L.map(p=>`<dt>${PHN[p]} <small>${P[p].length} jours</small></dt><dd>${NOTES.slice(0,4).map(([k,n,N])=>{const V=P[p].map(v=>v[k]).filter(Boolean);return V.length>=3?`${n.toLowerCase()} ${N[Math.round(V.reduce((s,x)=>s+x,0)/V.length)-1].toLowerCase()}`:''}).filter(Boolean).join(', ')||'Pas encore assez de notes'}</dd>`).join('')}</dl>`;
+}
+function calendrier(R){
+  const t=today(),b=new Date(t.slice(0,7)+'-01T12:00');b.setMonth(b.getMonth()+cyM);const y=b.getFullYear(),m=b.getMonth(),n=new Date(y,m+1,0).getDate(),vide=(b.getDay()+6)%7,c=calculCycle(R,t),J=notesJ();
+  const rouge=d=>R.some(x=>d>=x.d&&d<=(x.f||(x.d===R.map(z=>z.d).sort().pop()&&ecartJ(x.d,t)<10?t:plus(x.d,4)))),prevu=d=>c&&c.proch>t&&d>=c.proch&&d<=plus(c.proch,4);
+  return `<div class="nv"><button class="btn lt" data-act="cymois" data-i="-1" aria-label="Mois précédent">‹</button><strong>${MOIS[m]} ${y}</strong><button class="btn lt" data-act="cymois" data-i="1" aria-label="Mois suivant" ${cyM>=2?'disabled':''}>›</button></div><div class="cal">${['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(vide)}${[...Array(n)].map((_,i)=>{const d=iso(new Date(y,m,i+1,12)),k=rouge(d)?'re':prevu(d)?'pr':'',q=J[d]&&Object.keys(J[d]).length;return `<button data-act="cyjour" data-id="${d}" class="${k}${d===t?' auj':''}${q?' not':''}" ${d>t?'disabled':''} aria-pressed="${d===(cyS||t)}" aria-label="${jm(d)}${k==='re'?', règles':k==='pr'?', règles prévues':''}${q?', noté':''}">${i+1}</button>`}).join('')}</div><p class="nul leg"><span class="re"></span>Règles <span class="pr"></span>Prévues <span class="not"></span>Jour noté</p>`;
+}
+function detailCycle(){
+  const R=items.get('cycle')?.r||[],d=cyS||today(),v=notesJ()[d]||{},D=$('#dlg'),y=D.scrollTop,ouvert=D.open&&D.querySelector('.cyd'),f=ouvert&&document.activeElement?.dataset,foc=f?.act&&[f.act,f.id,f.i];
+  D.innerHTML=`<div class="cyd">${cycle(1)}<section><h3>${d===today()?"Ma journée":(x=>x[0].toUpperCase()+x.slice(1))(jour(d))}</h3>${NOTES.map(([k,n,N])=>`<div class="cyn" role="group" aria-label="${n}"><b>${n}</b>${N.map((x,i)=>`<button data-act="cynote" data-id="${k}" data-i="${i+1}" aria-pressed="${v[k]===i+1}">${x}</button>`).join('')}</div>`).join('')}</section><section>${calendrier(R)}</section><section><h3>Ce qui change selon le moment</h3>${tendances(R)}</section><button class="btn" data-fermer>Fermer</button></div>`;
+  if(!D.open)D.showModal();D.scrollTop=ouvert?y:0;
+  if(foc)[...D.querySelectorAll('[data-act]')].find(b=>b.dataset.act===foc[0]&&b.dataset.id===foc[1]&&b.dataset.i===foc[2])?.focus({preventScroll:true});
+}
+function detailHoro(){
+  const s=signeDe(profil().mois,profil().jour),h=horoscope(s[0],today()),D=$('#dlg');
+  D.innerHTML=`<div class="cyd"><h2>Mon horoscope <small>${s[1]}</small></h2><section><h3>${h.lune} ${h.nom}</h3><p>${esc(h.sens)}</p></section>${h.lignes.map(([t,x,p])=>`<section><h3>${t}</h3><p><b>${esc(x)}</b></p>${p.map(y=>`<p>${esc(y)}</p>`).join('')}</section>`).join('')}<button class="btn" data-fermer>Fermer</button></div>`;
+  if(!D.open)D.showModal();D.scrollTop=0;
+}
+/* Cliquer n'importe où sur la carte ouvre le détail (sauf en mode modification) */
+view.addEventListener('click',e=>{const c=e.target.closest('[data-voir]');if(!c||edit||e.target.closest('button,a,input'))return;agirCycle(c.dataset.voir)});
+$('#dlg').addEventListener('click',e=>{const b=e.target.closest('[data-act^=cy]');if(b)agirCycle(b.dataset.act,b.dataset.id,b.dataset.i)});
+function datesCycle(){
+  const d=$('#dlg'),L=(v={})=>`<div class="cyl"><input type="date" class="in" data-c="d" aria-label="Premier jour" max="${today()}" value="${esc(v.d||'')}"><span>au</span><input type="date" class="in" data-c="f" aria-label="Dernier jour" max="${today()}" value="${esc(v.f||'')}"><button type="button" class="ib" data-cyx aria-label="Retirer ces dates">×</button></div>`;
+  d.innerHTML=`<form id="fcy"><h2>Mes dates de règles</h2><button type="button" class="lk" id="cy-p">+ Ajouter</button><div id="cy-l">${[...(items.get('cycle')?.r||[])].sort((a,b)=>a.d<b.d?1:-1).map(L).join('')}</div><p class="nul">C'est une estimation, pas un moyen de contraception.</p><p class="ko" id="cy-e" role="alert"></p><div class="cyb"><button class="btn">Enregistrer</button><button type="button" class="btn lt" id="cy-x">Annuler</button></div></form>`;
+  $('#cy-p').onclick=()=>{$('#cy-l').insertAdjacentHTML('afterbegin',L());$('#cy-l input').focus()};$('#cy-x').onclick=()=>d.close();
+  $('#cy-l').onclick=e=>e.target.closest('[data-cyx]')?.parentElement.remove();
+  $('#fcy').onsubmit=e=>{e.preventDefault();const R=[...d.querySelectorAll('.cyl')].map(l=>({d:l.querySelector('[data-c=d]').value,f:l.querySelector('[data-c=f]').value})).filter(x=>x.d||x.f);
+    if(R.some(x=>!x.d))return $('#cy-e').textContent='Il manque un premier jour.';if(R.some(x=>x.f&&x.f<x.d))return $('#cy-e').textContent='Le dernier jour est avant le premier, vérifie.';
+    majCycle(R,'Dates enregistrées.');d.close()};
+  if(!d.open)d.showModal();
+}
+function majCycle(R,msg){const old=items.get('cycle');put('cycle',{...old,kind:'cycle',r:R.map(x=>x.f?{d:x.d,f:x.f}:{d:x.d}).sort((a,b)=>a.d<b.d?-1:1)});show();toast(msg,()=>{put('cycle',old);show()})}
+function agirCycle(act,id,i){
+  const R=structuredClone(items.get('cycle')?.r||[]),t=today();
+  if(act==='cyhoro')return detailHoro();if(act==='cyvoir'){cyS='';cyM=0;return detailCycle()}
+  if(act==='cymois'){cyM+=+i;return detailCycle()}if(act==='cyjour'){cyS=id===t?'':id;return detailCycle()}
+  if(act==='cynote'){const d=cyS||t,o=structuredClone(items.get('cyj')||{kind:'cyj',j:{}}),v=o.j[d]??={};if(v[id]===+i)delete v[id];else v[id]=+i;if(!Object.keys(v).length)delete o.j[d];put('cyj',o);return detailCycle()}
+  if(act==='cydates')return datesCycle();
+  $('#dlg').close();
+  if(act==='cydeb'){if(!R.some(x=>x.d===t))R.push({d:t});return majCycle(R,"C'est noté, jour 1.")}
+  const x=R.sort((a,b)=>a.d<b.d?-1:1).filter(x=>x.d<=t).pop();if(x)x.f=t;majCycle(R,"C'est noté.");
+}
+
 /* ---------- Accueil ---------- */
 function aFaire(){
   const t=today(),s=plus(t,7),Q=actions().filter(a=>!a.goal&&!a.proj&&a.title.trim()),F=Q.filter(a=>a.done).sort((a,b)=>b.at-a.at).slice(0,20),O=Q.filter(a=>!a.done).map(a=>({...a,lim:a.due})).sort((a,b)=>(a.lim||'9999')<(b.lim||'9999')?-1:(a.lim||'9999')>(b.lim||'9999')?1:(b.at||0)-(a.at||0));
@@ -565,6 +644,7 @@ function accueil(){
   const t=today(),G=goals(),O=ouvertes(),r=taux(lundi()),dj=jour(t),P=projets().filter(p=>!VOY.includes(p.id)&&!['0','3'].includes(dans('projets',p.stat))),D=items.get('j-dubai'),f=G.filter(g=>g.done).length,S=G.filter(g=>g.star&&!g.done);
   return blocs('accueil',[{id:'hero',n:'Bandeau',w:12,h:`<section class="hero bas2">${cov('accueil')}<div><h1>${dj[0].toUpperCase()+dj.slice(1)}</h1>${mantra()?`<p class="mant">${esc(mantra())}</p>`:''}</div></section>`},
 horo()&&{id:'horo',n:'Horoscope',w:12,h:horo()},
+cycle()&&{id:'cycle',n:'Mon cycle',w:12,h:cycle()},
 {id:'ep',n:'Épargne',w:7,h:`<a class="pan creme" href="#epargne">${epargne().cible?(({total:a,cible:c})=>`<h2>${ti('b:epobj','Mon objectif')}</h2><div class="gros"><b>${eur(a)}</b><span>sur ${eur(c)}</span></div>${bar(pct(a,c))}<p class="epman">${a<c?`Il manque <b>${eur(c-a)}</b>`:'<b>Objectif atteint</b>'}</p>`)(epargne()):`<h2>${ti('b:ep','Mon épargne')}</h2><div class="gros" style="margin-bottom:0"><b>${eur(epargne().total)}</b></div>`}</a>`},
 {id:'prios',n:'Priorités',w:5,h:`<section class="pan"><h2>${ti('b:prios','Priorités de la semaine')}</h2>${prios(lundi())}</section>`},
 {id:'afaire',n:'À faire',w:7,h:`<section class="pan"><h2>${ti('b:afaire','À faire')}</h2><form class="qa vite" data-form="action"><input class="in" id="qa-t" placeholder="Ajouter une tâche, puis Entrée" aria-label="Ajouter une tâche" autocomplete="off"><input type="date" class="in dt" id="qa-d" aria-label="Date, facultative"><button class="btn">Ajouter</button></form>${aFaire()}</section>`},
@@ -848,6 +928,7 @@ view.addEventListener('submit',e=>{
 view.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const {act,id,i}=b.dataset,g=items.get(id);
   if(act){
+    if(act.startsWith('cy'))return agirCycle(act,id,i);
     if(act==='sem')decal+=+i;
     else if(act==='prioadd'){const s=items.get(id)||defaut(id);items.set(id,s);s.prio=[...(s.prio||[]),{t:'',d:false}];save(id);return frais(`${id}_prio-${s.prio.length-1}-t`)}
     else if(act==='priodel'){const s=items.get(id),old=s.prio[+i];s.prio.splice(+i,1);save(id);frais();return toast(id==='s-liste'?'Retiré de ta liste.':'Priorité retirée.',()=>{s.prio.splice(+i,0,old);save(id);show()})}
