@@ -530,7 +530,7 @@ function actionsVue(){
 const MOIS1=MOIS.map(m=>m.toLowerCase()),profil=()=>items.get('profil')||{};
 function horo(){
   const p=profil();if(!p.mois||!p.horo)return '';const s=signeDe(p.mois,p.jour),h=horoscope(s[0],today());
-  return `<section class="pan horo"><span class="sig" aria-hidden="true">${s[2]}&#xFE0E;</span><div><h2>${ti('b:horo','Mon horoscope')} <small>${s[1]}</small></h2><p class="ph1">${esc(h.phrase)}</p><p>${esc(h.jour)}</p><p><b>Amour</b> ${esc(h.amour)}</p><p><b>Énergie</b> ${esc(h.energie)}</p><p class="nul">${esc(h.ciel)}</p></div></section>`;
+  return `<section class="pan horo"><div class="lun"><span aria-hidden="true">${h.lune}</span><small>${h.nom}</small></div><div><h2>${ti('b:horo','Mon horoscope')} <small>${s[1]}</small></h2><dl>${h.lignes.map(([t,x])=>`<dt>${t}</dt><dd>${esc(x)}</dd>`).join('')}</dl></div></section>`;
 }
 function demanderAnniv(){
   const p=profil(),d=$('#dlg');
